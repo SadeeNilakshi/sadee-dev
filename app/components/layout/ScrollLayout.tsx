@@ -10,6 +10,17 @@ import About from "../sections/AboutClient";
 import Stacks from "../sections/Stacks";
 import Contact from "../sections/Contact";
 import Footer from "../sections/Footer";
+import Reveal from "../motion/Reveal";
+import { prefersReducedMotion } from "../motion/useMotionPrefs";
+
+/** A faint divider between two sections; an emerald light runs out from its centre once. */
+function Seam() {
+  return (
+    <Reveal variant="seam" className="sx-seam">
+      <span />
+    </Reveal>
+  );
+}
 
 gsap.registerPlugin(ScrollTrigger);
 type Props = {
@@ -25,6 +36,7 @@ type Props = {
 export default function ScrollLayout({ heroData, projects }: Props) {
   const heroRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  const horizonRef = useRef<HTMLSpanElement>(null);
 
   // A sticky element taller than the screen never shows its bottom. When the hero
   // is taller (phones), stick it with a negative top so it scrolls fully into view
@@ -62,6 +74,28 @@ export default function ScrollLayout({ heroData, projects }: Props) {
     });
   }, []);
 
+  // The sheet's emerald horizon brightens and widens from the centre as the
+  // sheet rises (same scroll range as the hero hand-off above). Reduced motion:
+  // it simply rests fully lit.
+  useEffect(() => {
+    const horizon = horizonRef.current;
+    if (!horizon || !sheetRef.current || prefersReducedMotion()) return;
+    const tween = gsap.fromTo(
+      horizon,
+      { scaleX: 0.2, opacity: 0.25 },
+      {
+        scaleX: 1,
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: { trigger: sheetRef.current, start: "top bottom", end: "top 35%", scrub: true },
+      }
+    );
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, []);
+
   return (
     <main id="main">
       {/* 🔥 HERO — STICKY BACKGROUND (min-h: phones may need more than one screen) */}
@@ -87,16 +121,23 @@ export default function ScrollLayout({ heroData, projects }: Props) {
   shadow-[0_-8px_20px_rgba(0,0,0,0.35)]
 "
 >
+  <span ref={horizonRef} aria-hidden className="sx-horizon" />
 
   {/* Each section carries its own id inside its component; these wrappers
-      used to repeat them, which put every id on the page twice. */}
+      used to repeat them, which put every id on the page twice.
+      Seams mark the section boundaries; there is none after Stacks, whose own
+      divider already closes it. */}
   <section>
     <Services />
   </section>
 
+  <Seam />
+
   <section>
     <About />
   </section>
+
+  <Seam />
 
   <section>
     <Stacks />
@@ -105,6 +146,8 @@ export default function ScrollLayout({ heroData, projects }: Props) {
   <section>
     {projects}
   </section>
+
+  <Seam />
 
   <section>
     <Contact />

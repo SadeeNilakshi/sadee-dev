@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
+import SectionHeading from "../motion/SectionHeading";
 
 const services = [
   {
@@ -44,21 +45,13 @@ export default function Services() {
     "
     >
       {/* Section Header */}
-      <motion.div
-  initial={{ opacity: 0, y: 30 }}
-  whileInView={{ opacity: 1, y: 0 }}
-  transition={{ duration: 0.6 }}
-  viewport={{ once: false, amount: 0.3 }}
-  className="text-center mb-16"
->
-
-        <h2 className="text-xl md:text-2xl  text-white font-lato">
-          Services
-        </h2>
-        <p className="mt-3 text-white/70 max-w-xl mx-auto">
-          Crafting experiences, not just products.
-        </p>
-      </motion.div>
+      <SectionHeading
+        className="text-center mb-16"
+        title="Services"
+        titleClassName="text-xl md:text-2xl text-white font-lato"
+        subtitle="Crafting experiences, not just products."
+        subtitleClassName="mt-3 text-white/70 max-w-xl mx-auto"
+      />
 
       {/* Cards */}
       <div

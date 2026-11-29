@@ -84,12 +84,151 @@
   outline-offset: 2px;
 }
 
+/* ---------- Navbar ---------- */
+
+@keyframes sx-drop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+/* transform only: the desktop centring uses Tailwind's separate `translate` property */
+.sx-nav-in {
+  animation: sx-drop-in 0.7s var(--sx-ease-out) 0.1s both;
+}
+
+/* ---------- Section headings (Reveal variant="heading") ----------
+   The title rises out of a mask, an emerald hairline draws out from the centre,
+   then the subtitle settles in. */
+
+.sx-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em; /* room for descenders inside the mask */
+  margin-bottom: -0.08em;
+}
+
+.sx-mask > span {
+  display: inline-block;
+}
+
+.sx-hairline {
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin: 12px auto 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(var(--sx-emerald), 0), #00e586, rgba(var(--sx-emerald), 0));
+  box-shadow: 0 0 12px rgba(var(--sx-emerald), 0.45);
+}
+
+.sx-reveal-heading[data-sx="armed"] .sx-mask > span {
+  transform: translate3d(0, 110%, 0);
+}
+
+.sx-reveal-heading[data-sx="armed"] .sx-hairline {
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+.sx-reveal-heading[data-sx="armed"] .sx-sub {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+}
+
+.sx-reveal-heading[data-sx="shown"] .sx-mask > span {
+  transition: transform 0.85s var(--sx-ease-out) var(--sx-delay);
+}
+
+.sx-reveal-heading[data-sx="shown"] .sx-hairline {
+  transition:
+    transform 0.9s var(--sx-ease-out) calc(var(--sx-delay) + 0.22s),
+    opacity 0.5s ease calc(var(--sx-delay) + 0.22s);
+}
+
+.sx-reveal-heading[data-sx="shown"] .sx-sub {
+  transition:
+    opacity 0.7s var(--sx-ease-out) calc(var(--sx-delay) + 0.3s),
+    transform 0.8s var(--sx-ease-out) calc(var(--sx-delay) + 0.3s);
+}
+
+/* ---------- Content sheet: the emerald "horizon" on its top edge ----------
+   Scrubbed by ScrollLayout as the sheet rises over the hero. */
+
+.sx-horizon {
+  position: absolute;
+  top: 0;
+  left: max(48px, 8%);
+  right: max(48px, 8%);
+  height: 1px;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  background: linear-gradient(90deg, rgba(var(--sx-emerald), 0), rgba(var(--sx-emerald), 0.9) 50%, rgba(var(--sx-emerald), 0));
+  box-shadow: 0 0 18px 1px rgba(var(--sx-emerald), 0.35);
+}
+
+/* ---------- Section seams (between sections) ----------
+   A faint hairline; an emerald light runs out from its centre once, when the
+   seam reaches the reading area. */
+
+.sx-seam {
+  position: relative;
+  height: 1px;
+  max-width: 64rem;
+  margin: 0 auto;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0));
+}
+
+.sx-seam > span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(var(--sx-emerald), 0), rgba(var(--sx-emerald), 0.55), rgba(var(--sx-emerald), 0));
+}
+
+.sx-seam[data-sx="armed"] > span {
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+.sx-seam[data-sx="shown"] > span {
+  transition:
+    transform 1.2s var(--sx-ease-out),
+    opacity 0.6s ease;
+}
+
+/* ---------- Loading screen wordmark ---------- */
+
+@keyframes sx-letter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.6em, 0);
+  }
+}
+
+.sx-letter {
+  display: inline-block;
+  animation: sx-letter 0.6s var(--sx-ease-out) var(--sx-delay, 0ms) both;
+}
+
 /* ---------- Reduced motion: only this file's own effects ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .sx-hero-in,
-  .sx-hero-portrait-in {
+  .sx-hero-portrait-in,
+  .sx-nav-in,
+  .sx-letter {
     animation: none;
+  }
+
+  .sx-reveal-heading[data-sx] .sx-mask > span,
+  .sx-reveal-heading[data-sx] .sx-hairline,
+  .sx-reveal-heading[data-sx] .sx-sub,
+  .sx-seam[data-sx] > span {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   .sx-reveal[data-sx] {

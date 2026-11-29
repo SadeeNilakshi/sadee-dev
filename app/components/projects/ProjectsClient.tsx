@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Project } from "@/lib/getProjects";
 import ProjectCard from "./ProjectCard";
+import SectionHeading from "../motion/SectionHeading";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 
 
@@ -50,10 +51,12 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
 
   return (
     <div className="text-center">
-      <h2 className="text-2xl font-lato">Projects</h2>
-      <p className="text-white/70 mt-2">
-        Real-world solutions, pixel-perfect designs, and interactive experiences.
-      </p>
+      <SectionHeading
+        title="Projects"
+        titleClassName="text-2xl font-lato"
+        subtitle="Real-world solutions, pixel-perfect designs, and interactive experiences."
+        subtitleClassName="text-white/70 mt-2"
+      />
 
       {/* TABS */}
       <div className="flex justify-center gap-6 mt-8 flex-wrap">

@@ -8,6 +8,7 @@ import {
   FaTiktok,
 } from "react-icons/fa";
 import { motion } from "framer-motion";
+import SectionHeading from "../motion/SectionHeading";
 
 
 export default function Contact() {
@@ -18,12 +19,13 @@ export default function Contact() {
     >
       <div className="max-w-7xl w-full">
         {/* TITLE */}
-        <div className="text-center mb-10">
-          <h2 className="text-2xl font-medium">Contact Me</h2>
-          <p className="text-white/70 mt-2 ">
-            Let’s create something amazing together — drop me a message!
-          </p>
-        </div>
+        <SectionHeading
+          className="text-center mb-10"
+          title="Contact Me"
+          titleClassName="text-2xl font-medium"
+          subtitle="Let’s create something amazing together — drop me a message!"
+          subtitleClassName="text-white/70 mt-2"
+        />
 
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           {/* LEFT CONTENT */}

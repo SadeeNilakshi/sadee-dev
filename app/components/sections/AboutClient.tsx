@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import SectionHeading from "../motion/SectionHeading";
 
 export default function AboutClient() {
   return (
@@ -10,20 +11,13 @@ export default function AboutClient() {
     "
     >
       {/* Section Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
+      <SectionHeading
         className="text-center mb-12"
-      >
-        <h2 className="text-xl md:text-2xl font-lato text-white">
-          About Me
-        </h2>
-        <p className="mt-3 text-white/70 max-w-xl mx-auto">
-          Design isn’t just how it looks — it’s how it works and how it feels.
-        </p>
-      </motion.div>
+        title="About Me"
+        titleClassName="text-xl md:text-2xl font-lato text-white"
+        subtitle="Design isn’t just how it looks — it’s how it works and how it feels."
+        subtitleClassName="mt-3 text-white/70 max-w-xl mx-auto"
+      />
 
       {/* Content Card */}
     

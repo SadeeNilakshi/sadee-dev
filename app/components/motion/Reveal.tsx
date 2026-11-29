@@ -8,8 +8,8 @@ type Props = {
   className?: string;
   /** Extra wait before this element starts, in ms (for gentle sequences). */
   delay?: number;
-  /** "rise": the block fades up. "heading": a section header (see motion.css). */
-  variant?: "rise" | "heading";
+  /** "rise": the block fades up. "heading": a section header. "seam": a section divider (see motion.css). */
+  variant?: "rise" | "heading" | "seam";
   id?: string;
   children: ReactNode;
 };
