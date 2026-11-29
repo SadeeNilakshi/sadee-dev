@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Project } from "@/lib/getProjects";
 import ProjectCard from "./ProjectCard";
 import ProjectDetails from "./ProjectDetails";
 import SectionHeading from "../motion/SectionHeading";
 import Reveal from "../motion/Reveal";
-import { motion, AnimatePresence, LayoutGroup, MotionConfig } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig, type Variants } from "framer-motion";
+import { prefersReducedMotion } from "../motion/useMotionPrefs";
 
 const categories = [
   { label: "Fullstack", key: "fullstack" },
@@ -18,23 +19,70 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 const inCategory = (p: Project, key: string) => p.category_id?.trim().toLowerCase() === key;
 
+// Switching category slides the content toward the side of the chosen tab.
+const slide: Variants = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 36 }),
+  center: { opacity: 1, x: 0, transition: { duration: 0.45, ease } },
+  exit: (dir: number) => ({ opacity: 0, x: dir * -36, transition: { duration: 0.2 } }),
+};
+
+// Columns for the cards under the featured one, chosen so rows fill evenly.
+const columnsFor = (n: number) => (n <= 3 ? Math.max(n, 1) : n === 4 ? 4 : 3);
+
 export default function ProjectsClient({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState("fullstack");
+  const [dir, setDir] = useState(1);
   const [open, setOpen] = useState<{ project: Project; origin: string } | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const close = useCallback(() => setOpen(null), []); // stable: the details view's effects depend on it
+
+  const select = useCallback(
+    (key: string) => {
+      const from = categories.findIndex((c) => c.key === active);
+      const to = categories.findIndex((c) => c.key === key);
+      if (to === from || to < 0) return;
+      setDir(to > from ? 1 : -1);
+      setActive(key);
+    },
+    [active]
+  );
 
   // Services → "See related work" selects the matching category.
   useEffect(() => {
     const onTab = (e: Event) => {
       const key = (e as CustomEvent<string>).detail;
-      if (categories.some((c) => c.key === key)) setActive(key);
+      if (categories.some((c) => c.key === key)) select(key);
     };
     window.addEventListener("sx:project-tab", onTab);
     return () => window.removeEventListener("sx:project-tab", onTab);
-  }, []);
+  }, [select]);
 
   const filtered = projects.filter((p) => inCategory(p, active));
+  const [featured, ...rest] = filtered; // newest first (ordered by createdAt)
+  const label = categories.find((c) => c.key === active)?.label;
+
+  // Phone carousel: which card is in view (dots), and jumping to one.
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
+  const [current, setCurrent] = useState(0);
+  useEffect(() => {
+    if (!scroller) return; // a new category mounts a new scroller; its first card reports in
+    const cards = Array.from(scroller.querySelectorAll<HTMLElement>(".sx-pcard"));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setCurrent(cards.indexOf(e.target as HTMLElement));
+      },
+      { root: scroller, threshold: 0.6 }
+    );
+    cards.forEach((c) => io.observe(c));
+    return () => io.disconnect();
+  }, [scroller]);
+
+  const goTo = (i: number) => {
+    const card = scroller?.querySelectorAll<HTMLElement>(".sx-pcard")[i];
+    if (!scroller || !card) return;
+    const pad = parseFloat(getComputedStyle(scroller).paddingLeft) || 0;
+    scroller.scrollTo({ left: card.offsetLeft - pad, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  };
 
   // Tabs follow the ARIA tabs pattern: arrows / Home / End move and select.
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
@@ -47,24 +95,24 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
       : null;
     if (next === null) return;
     e.preventDefault();
-    setActive(categories[next].key);
+    select(categories[next].key);
     tabRefs.current[next]?.focus();
   };
 
   return (
-    // reducedMotion="user": tab glide and card reflow skip transform/layout motion when asked
+    // reducedMotion="user": tab glide and content slide skip transform motion when asked
     <MotionConfig reducedMotion="user">
     <div className="text-center">
       <SectionHeading
         title="Projects"
         titleClassName="text-2xl font-lato"
         subtitle="Real-world solutions, pixel-perfect designs, and interactive experiences."
-        subtitleClassName="text-white/70 mt-2"
+        subtitleClassName="text-white/70 mt-2 px-6"
       />
 
       {/* TABS — a soft emerald pill and the original gradient underline glide to the
           selected category; each tab shows how many projects it holds. */}
-      <div role="tablist" aria-label="Project categories" className="flex justify-center gap-3 md:gap-6 mt-8 flex-wrap">
+      <div role="tablist" aria-label="Project categories" className="flex justify-center gap-1.5 sm:gap-3 md:gap-6 mt-8 flex-wrap px-4 sm:px-6">
         {categories.map((cat, i) => {
           const selected = active === cat.key;
           const count = projects.filter((p) => inCategory(p, cat.key)).length;
@@ -79,9 +127,9 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
               aria-selected={selected}
               aria-controls="sx-projects-panel"
               tabIndex={selected ? 0 : -1}
-              onClick={() => setActive(cat.key)}
+              onClick={() => select(cat.key)}
               onKeyDown={(e) => onTabKey(e, i)}
-              className={`relative px-4 py-2 text-md md:text-lg font-lato rounded-full transition-colors duration-300
+              className={`relative px-3 sm:px-4 py-2 text-md md:text-lg font-lato rounded-full transition-colors duration-300
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E586]/70
                 ${selected ? "text-white" : "text-white/60 hover:text-white/90"}`}
             >
@@ -110,33 +158,59 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
         })}
       </div>
 
-      {/* GRID — the first appearance is a single entrance once in view; switching
-          category reflows the cards smoothly (layout animation) instead of popping.
-          The server HTML shows the cards fully (no hidden start state). */}
+      {/* CONTENT — the newest project of the category is featured wide (tablet and up),
+          the rest follow in a grid that fills its rows. On phones every card sits in
+          one swipeable row with position dots. The server HTML shows it all. */}
       <Reveal>
         <div
           id="sx-projects-panel"
           role="tabpanel"
           aria-labelledby={`sx-tab-${active}`}
-          className="mt-14 flex flex-wrap justify-center gap-8 lg:gap-12"
+          className="mt-12 md:mt-14 text-left"
         >
-          <LayoutGroup>
-            <AnimatePresence mode="popLayout" initial={false}>
-              {filtered.map((project, i) => (
-                <motion.div
-                  key={project.id}
-                  layout
-                  initial={{ opacity: 0, y: 24, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.5, ease, delay: i * 0.06 } }}
-                  exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.25 } }}
-                  transition={{ layout: { duration: 0.45, ease } }}
-                  className="flex"
-                >
-                  <ProjectCard project={project} onOpen={(origin) => setOpen({ project, origin })} />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </LayoutGroup>
+          <AnimatePresence mode="wait" initial={false} custom={dir}>
+            <motion.div key={active} custom={dir} variants={slide} initial="enter" animate="center" exit="exit">
+              <div ref={setScroller} className="sx-pgrid">
+                {featured && (
+                  <div className="sx-pfeat">
+                    <ProjectCard
+                      project={featured}
+                      featured
+                      label={label}
+                      onOpen={(origin) => setOpen({ project: featured, origin })}
+                    />
+                  </div>
+                )}
+                {rest.length > 0 && (
+                  <div className="sx-plist" style={{ "--cols": columnsFor(rest.length) } as CSSProperties}>
+                    {rest.map((project) => (
+                      <ProjectCard
+                        key={project.id}
+                        project={project}
+                        label={label}
+                        onOpen={(origin) => setOpen({ project, origin })}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {filtered.length > 1 && (
+                <div className="sx-pdots" role="group" aria-label="Choose a project">
+                  {filtered.map((p, i) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-label={`${i + 1} of ${filtered.length}: ${p.name}`}
+                      aria-current={i === current ? "true" : undefined}
+                      onClick={() => goTo(i)}
+                      className={`sx-pdot${i === current ? " is-on" : ""}`}
+                    />
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </Reveal>
 
