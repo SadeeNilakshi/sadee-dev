@@ -1,9 +1,13 @@
 "use client";
 export const dynamic = "force-dynamic";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { motion, Variants } from "framer-motion";
-import Particles from "react-tsparticles";
+import DotField from "./DotField";
+
+// Entrance delay for the CSS first-paint animations (motion.css: .sx-hero-in)
+const delay = (ms: number) => ({ "--sx-delay": `${ms}ms` }) as CSSProperties;
 
 type Props = {
   projects: number;
@@ -41,45 +45,6 @@ export default function HeroClient({ projects, experience, cv }: Props) {
       },
     },
   };
-
-  const heroTextContainer: Variants = {
-    hidden: {},
-    show: {
-      transition: {
-        staggerChildren: 0.25,
-        delayChildren: 0.4,
-      },
-    },
-  };
-
-  const heroTextItem: Variants = {
-    hidden: {
-      opacity: 0,
-      y: 24,
-    },
-    show: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 1.2,
-        ease: [0.22, 1, 0.36, 1], // cinematic easing
-      },
-    },
-  };
-
-  useEffect(() => {
-  gsap.fromTo(
-    ".hero-image",
-    { y: 0 },
-    {
-      y: -15,
-      duration: 2,
-      repeat: -1,
-      yoyo: true,
-      ease: "power1.inOut",
-    }
-  );
-}, []);
 
 function getDrivePreviewUrl(url: string) {
   return url.replace("/view", "/preview");
@@ -126,7 +91,10 @@ function getDriveDownloadUrl(previewUrl: string) {
   }, [projects, experience]);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center px-6 overflow-hidden">
+    // Phones: the content is taller than the screen, so it gets room under the
+    // floating menu (top) and above the content sheet's overlap (bottom); the
+    // sticky wrapper in ScrollLayout lets the whole hero scroll into view.
+    <section className="relative min-h-screen flex items-center justify-center px-6 pt-24 pb-24 md:py-0 overflow-hidden">
       {/* 🌌 Background */}
       <div className="absolute inset-0 -z-10">
         <motion.div
@@ -135,55 +103,31 @@ function getDriveDownloadUrl(previewUrl: string) {
           transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* <motion.div
-          className="absolute w-[400px] h-[400px] bg-[#569A7E]/20 rounded-full blur-3xl bottom-0 right-0"
-          animate={{ x: [0, -60, 0], y: [0, 30, 0] }}
-          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-        /> */}
-
-        <Particles
-          className="absolute inset-0"
-          options={{
-            particles: {
-              number: { value: 20 },
-              size: { value: 2 },
-              color: { value: "#00E586" },
-              move: { speed: 0.5 },
-              opacity: { value: 0.5 },
-            },
-          }}
-        />
+        <DotField className="absolute inset-0 h-full w-full" />
       </div>
 
       {/* 🧠 Hero Content */}
-<div className="max-w-7xl w-full grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-4 items-center relative z-10 mt-12 md:mt-0">
+<div className="max-w-7xl w-full grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-4 items-center relative z-10">
 
         {/* LEFT */}
         <div className="flex flex-col sm:gap-2 md:gap-4 text-center md:text-left items-center md:items-start">
-          <motion.div
-            variants={heroTextContainer}
-            initial="hidden"
-            animate="show"
-            className="flex flex-col gap-4"
-          >
-            <motion.p variants={heroTextItem} className="text-lg text-gray-400">
+          {/* Server-rendered and visible from the first paint (CSS entrance, no JS wait) */}
+          <div className="flex flex-col gap-4">
+            <p className="text-lg text-gray-400 sx-hero-in" style={delay(60)}>
               Hi I am,
-            </motion.p>
+            </p>
 
-            <motion.h1
-              variants={heroTextItem}
-              className="font-lato text-xl md:text-2xl"
-            >
+            <h1 className="font-lato text-xl md:text-2xl sx-hero-in" style={delay(160)}>
               Sadeesha Nilakshini
-            </motion.h1>
+            </h1>
 
-            <motion.h2
-              variants={heroTextItem}
-              className="font-inter text-4xl md:text-5xl font-semibold text-[#00E586]"
+            <h2
+              className="font-inter text-4xl md:text-5xl font-semibold text-[#00E586] sx-hero-in"
+              style={delay(260)}
             >
               UI | UX Engineer
-            </motion.h2>
-          </motion.div>
+            </h2>
+          </div>
 
           {/* 🔗 Social Icons */}
           <motion.div
@@ -269,11 +213,9 @@ function getDriveDownloadUrl(previewUrl: string) {
           </motion.div>
 
           {/* 📊 Stats */}
-          <motion.div
-            className="inline-flex gap-8 bg-white/5 backdrop-blur-md px-8 py-5 rounded-2xl border border-white/10 max-w-fit mt-6 mx-auto md:mx-0"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.8 }}
+          <div
+            className="inline-flex gap-8 bg-white/5 backdrop-blur-md px-8 py-5 rounded-2xl border border-white/10 max-w-fit mt-6 mx-auto md:mx-0 sx-hero-in"
+            style={delay(420)}
           >
             <div className="text-center min-w-[70px]">
               <h3 className="text-3xl font-bold text-[#00E586]">
@@ -290,30 +232,25 @@ function getDriveDownloadUrl(previewUrl: string) {
               </h3>
               <p className="text-gray-400">Experience</p>
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* 🖼️ RIGHT IMAGE */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 30 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{
-            duration: 1.4,
-            delay: 1.6,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="relative flex items-center justify-center"
-        >
+        <div className="relative flex items-center justify-center sx-hero-portrait-in" style={delay(200)}>
           <div className="absolute w-[460px] h-[460px] bg-[#00E586]/30 blur-3xl rounded-full animate-pulse" />
-          <img
-  src="/profile.png"
-  className="hero-image relative z-10 rounded-full
-             w-[260px] h-[260px]
-             md:w-[440px] md:h-[440px]
+          {/* aspect-square + max-w-full: stays a circle when the column is narrower than 440px (tablets) */}
+          <Image
+            src="/profile.png"
+            alt="Frontend Dev, UI | UX"
+            width={440}
+            height={440}
+            priority
+            sizes="(min-width: 768px) 440px, 260px"
+            className="hero-image relative z-10 rounded-full
+             w-[260px] md:w-[440px] max-w-full h-auto aspect-square
              animate-[float_6s_ease-in-out_infinite]"
-/>
-
-        </motion.div>
+          />
+        </div>
       </div>
     </section>
   );

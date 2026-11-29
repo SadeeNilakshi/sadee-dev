@@ -26,6 +26,26 @@ export default function ScrollLayout({ heroData, projects }: Props) {
   const heroRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
 
+  // A sticky element taller than the screen never shows its bottom. When the hero
+  // is taller (phones), stick it with a negative top so it scrolls fully into view
+  // first and only then holds still while the content sheet slides over it.
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    const fit = () => {
+      const overflow = hero.offsetHeight - window.innerHeight;
+      hero.style.top = overflow > 0 ? `${-overflow}px` : "";
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(hero);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
+
   useEffect(() => {
     if (!heroRef.current || !sheetRef.current) return;
 
@@ -43,11 +63,11 @@ export default function ScrollLayout({ heroData, projects }: Props) {
   }, []);
 
   return (
-    <>
-      {/* 🔥 HERO — STICKY BACKGROUND */}
+    <main id="main">
+      {/* 🔥 HERO — STICKY BACKGROUND (min-h: phones may need more than one screen) */}
       <section
         ref={heroRef}
-        className="sticky top-0 h-screen w-screen z-10"
+        className="sticky top-0 min-h-screen w-screen z-10"
         id="hero"
       >
         <HeroClient
@@ -68,31 +88,33 @@ export default function ScrollLayout({ heroData, projects }: Props) {
 "
 >
 
-  <section id="services">
+  {/* Each section carries its own id inside its component; these wrappers
+      used to repeat them, which put every id on the page twice. */}
+  <section>
     <Services />
   </section>
 
-  <section id="about">
+  <section>
     <About />
   </section>
 
-  <section id="stacks">
+  <section>
     <Stacks />
   </section>
 
-  <section id="projects">
+  <section>
     {projects}
   </section>
 
-  <section id="contact">
+  <section>
     <Contact />
   </section>
 
-  <section id="footer">
+  <section>
     <Footer />
   </section>
 
 </section>
-    </>
+    </main>
   );
 }
