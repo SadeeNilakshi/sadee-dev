@@ -1,10 +1,8 @@
 "use client";
 
-import { useRef } from "react";
 import { GraduationCap, Smartphone, Target } from "lucide-react";
 import SectionHeading from "../motion/SectionHeading";
 import Reveal from "../motion/Reveal";
-import { useReadingLight } from "../motion/useReadingLight";
 
 // The highlight lines, word for word as before; icons replace the emoji (📱 🎯 🎓).
 const highlights = [
@@ -26,9 +24,6 @@ const highlights = [
 ];
 
 export default function AboutClient() {
-  const cardRef = useRef<HTMLDivElement>(null);
-  useReadingLight(cardRef); // paragraphs brighten as they reach eye level
-
   return (
     <section
       id="about"
@@ -58,8 +53,8 @@ export default function AboutClient() {
     flex flex-col items-center text-center
   "
       >
-        <div ref={cardRef} className="space-y-6">
-        <p className="sx-read">
+        <div className="space-y-6">
+        <p>
           Hey there! I’m{" "}
           <span className="text-[#00E586] font-medium font-xl">
             Sadeesha Nilakshini
@@ -70,19 +65,19 @@ export default function AboutClient() {
           pixels to life.
         </p>
 
-        <p className="sx-read">
+        <p>
           Whether it’s a responsive web app or a seamless mobile UI, I believe every interaction should feel intuitive, delightful, and human.
           I design with empathy and build with precision — crafting user-first
           interfaces that don’t just look good, but feel right.
         </p>
 
-        <p className="sx-read">
+        <p>
           My creative process balances aesthetics with logic, blending clean
           code with captivating visuals to create meaningful digital
           experiences.
         </p>
 
-        <p className="sx-read">
+        <p>
           Let’s build something users will love at first sight — and keep
           coming back to.
         </p>

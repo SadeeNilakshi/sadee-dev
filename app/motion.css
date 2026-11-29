@@ -188,14 +188,6 @@
   }
 }
 
-/* ---------- About: reading light (Phase 5) ----------
-   --sx-read (0…1) comes from useReadingLight; unset = fully visible. */
-
-.sx-read {
-  opacity: calc(0.32 + 0.68 * var(--sx-read, 1));
-  transition: opacity 0.2s linear;
-}
-
 /* ---------- Contact photo halo (Phase 7) ---------- */
 
 @keyframes sx-breathe {
@@ -410,8 +402,7 @@
     transition: none;
   }
 
-  .sx-torch::before,
-  .sx-read {
+  .sx-torch::before {
     transition: none;
   }
 
@@ -437,5 +428,24 @@
 
   .sx-skip {
     transition: none;
+  }
+}
+
+/* ---------- Print: every section complete, whatever its entrance state ---------- */
+
+@media print {
+  .sx-reveal[data-sx],
+  .sx-reveal-heading[data-sx] .sx-mask > span,
+  .sx-reveal-heading[data-sx] .sx-hairline,
+  .sx-reveal-heading[data-sx] .sx-sub,
+  .sx-seam[data-sx] > span {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .sx-totop-wrap[data-sx] .sx-totop-ring {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
   }
 }
