@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Project } from "@/lib/getProjects";
 import ProjectCard from "./ProjectCard";
 import ProjectDetails from "./ProjectDetails";
@@ -23,6 +23,16 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
   const [open, setOpen] = useState<{ project: Project; origin: string } | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const close = useCallback(() => setOpen(null), []); // stable: the details view's effects depend on it
+
+  // Services → "See related work" selects the matching category.
+  useEffect(() => {
+    const onTab = (e: Event) => {
+      const key = (e as CustomEvent<string>).detail;
+      if (categories.some((c) => c.key === key)) setActive(key);
+    };
+    window.addEventListener("sx:project-tab", onTab);
+    return () => window.removeEventListener("sx:project-tab", onTab);
+  }, []);
 
   const filtered = projects.filter((p) => inCategory(p, active));
 

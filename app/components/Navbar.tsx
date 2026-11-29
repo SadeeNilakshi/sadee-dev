@@ -120,6 +120,16 @@ export default function Navbar() {
     });
   }, []);
 
+  // Other sections can ask for the same glide (e.g. Services → "See related work").
+  useEffect(() => {
+    const onGoto = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (typeof id === "string") scrollToSection(id);
+    };
+    window.addEventListener("sx:goto", onGoto);
+    return () => window.removeEventListener("sx:goto", onGoto);
+  }, [scrollToSection]);
+
   const onLink = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     // Ctrl/⌘/middle-click keep their normal "open in new tab" behaviour.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;

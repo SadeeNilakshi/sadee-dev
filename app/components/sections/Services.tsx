@@ -1,27 +1,38 @@
 "use client";
 
 import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import SectionHeading from "../motion/SectionHeading";
 import Reveal from "../motion/Reveal";
 
-const services = [
+type Service = { title: string; desc: string; icon: string; primary?: boolean; tab?: "uiux" | "frontend" };
+
+// Same six services and wording as before. The two core services (her title is
+// UI | UX Engineer) get the large tiles; `tab` links a service to its project category.
+const services: Service[] = [
   {
     title: "UI | UX Design",
+    primary: true,
+    tab: "uiux",
     desc: "Crafting intuitive, user-centered interfaces that balance aesthetics and usability.",
     icon: "/figma.png",
   },
   {
     title: "Frontend Development",
+    primary: true,
+    tab: "frontend",
     desc: "Transforming designs into fast, responsive, and accessible interfaces using modern frontend technologies.",
     icon: "/coding.png",
   },
   {
     title: "Figma to Frontend",
+    tab: "frontend",
     desc: "Pixel-perfect conversion of Figma designs into clean, responsive, production-ready frontend code.",
     icon: "/software.png",
   },
   {
     title: "Mobile App Design",
+    tab: "uiux",
     desc: "Designing sleek, usability focused high-performance interfaces for mobile applications.",
     icon: "/mobiledev.png",
   },
@@ -48,77 +59,65 @@ function torch(e: React.PointerEvent<HTMLDivElement>) {
   card.style.setProperty("--sx-my", `${e.clientY - r.top}px`);
 }
 
+/** "See related work": opens the matching Projects tab and glides there (Navbar handles the scroll). */
+function openWork(tab: string) {
+  window.dispatchEvent(new CustomEvent("sx:project-tab", { detail: tab }));
+  // Start the glide once the new category has laid out (its height differs), so the
+  // page doesn't shift under the scroll and cut it short.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => window.dispatchEvent(new CustomEvent("sx:goto", { detail: "projects" })))
+  );
+}
+
 export default function Services() {
   return (
-    <section
-      id="services"
-      className="relative w-full py-6 md:py-12 justify-center px-6 overflow-hidden
-    "
-    >
+    <section id="services" className="relative w-full py-6 md:py-12 px-6 overflow-hidden">
       {/* Section Header */}
       <SectionHeading
-        className="text-center mb-16"
+        className="text-center mb-14 md:mb-16"
         title="Services"
         titleClassName="text-xl md:text-2xl text-white font-lato"
         subtitle="Crafting experiences, not just products."
         subtitleClassName="mt-3 text-white/70 max-w-xl mx-auto"
       />
 
-      {/* Cards */}
-      <div
-        /* IMPORTANT: use auto-fit/minmax so the grid centers the last row */
-        className="
-          services-grid
-        "
-        onPointerMove={torch}
-      >
-
-        {services.map((service, i) => (
-          // Entrance: once, in a gentle left-to-right cascade along each row.
-          // The card itself keeps its own hover transitions (lift, border, glow).
-          <Reveal key={i} delay={(i % 3) * 90} className="w-full max-w-[340px] h-full">
-          <div
-          className="sx-torch group relative rounded-2xl p-8
-              w-full h-full
-              flex flex-col items-center text-center
-              bg-white/5 backdrop-blur-xl
-              border border-white/10
-              hover:border-[#00E586]/40 hover:-translate-y-2
-              active:scale-[0.985]
-              transition-all duration-300 ease-out"
-          >
-            {/* Icon */}
-            <div
-              className="
-              mb-6 transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-105"
+      {/* Bento: two large core tiles, then four compact ones.
+          1024+: 2 + 4 across · tablet: 2 columns · phone: one column, compact rows. */}
+      <div className="sx-svc-grid" onPointerMove={torch}>
+        {services.map((service, i) => {
+          const primary = !!service.primary;
+          return (
+            <Reveal
+              key={service.title}
+              delay={primary ? i * 120 : 180 + (i - 2) * 80}
+              className={`sx-svc-cell${primary ? " sx-svc-cell-primary" : ""}`}
             >
-              <Image
-                src={service.icon}
-                alt=""
-                width={75}
-                height={75}
-              />
-            </div>
+              <article className={`sx-torch sx-svc group${primary ? " sx-svc-primary" : ""}`}>
+                {/* backdrop: corner wash + oversized icon watermark (clipped to the tile) */}
+                <div aria-hidden className="sx-svc-art">
+                  {primary && (
+                    <Image src={service.icon} alt="" width={260} height={260} className="sx-svc-watermark" />
+                  )}
+                </div>
 
-            {/* Title */}
-            <h3 className="text-xl font-medium text-[#00E586] mb-3">
-              {service.title}
-            </h3>
+                <div className="sx-svc-icon">
+                  <Image src={service.icon} alt="" width={75} height={75} />
+                </div>
 
-            {/* Description */}
-            <p className="text-white/70 leading-relaxed">
-              {service.desc}
-            </p>
-
-            {/* Glow on hover */}
-            <div
-              className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100
-              bg-gradient-to-r from-[#00E586]/10 to-transparent
-              blur-xl transition-opacity duration-300 pointer-events-none"
-            />
-          </div>
-          </Reveal>
-        ))}
+                <div className="sx-svc-body">
+                  <h3 className="sx-svc-title">{service.title}</h3>
+                  <p className="sx-svc-desc">{service.desc}</p>
+                  {service.tab && (
+                    <button type="button" className="sx-svc-link" onClick={() => openWork(service.tab!)}>
+                      See related work
+                      <ArrowRight aria-hidden size={16} strokeWidth={2.2} />
+                    </button>
+                  )}
+                </div>
+              </article>
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );
