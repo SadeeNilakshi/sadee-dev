@@ -449,3 +449,287 @@
     transition: none !important;
   }
 }
+
+/* ======================================================================
+   Hero composition (visual stage 1)
+   Name-led hierarchy, a proof strip of verified facts, the portrait "lens"
+   (glow, tool orbit, ring, glass tags) and a dot grid lit by the pointer.
+   Social icons and buttons are untouched; nothing here selects them.
+   ====================================================================== */
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .sx-name-accent {
+    background-image: linear-gradient(100deg, #569a7e 0%, #00c976 48%, #00e586 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.sx-role-rule {
+  display: inline-block;
+  flex: none;
+  width: 2.25rem;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #00e586, rgba(var(--sx-emerald), 0));
+  box-shadow: 0 0 10px rgba(var(--sx-emerald), 0.55);
+}
+
+@media (max-width: 767px) {
+  .sx-role-rule {
+    display: none;
+  }
+}
+
+/* Proof strip */
+.sx-proof {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 22px 44px -28px rgba(var(--sx-emerald), 0.45);
+}
+
+.sx-proof-cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.95rem 1.15rem;
+}
+
+.sx-proof-cell + .sx-proof-cell {
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sx-proof-value {
+  color: #00e586;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sx-proof-label {
+  color: rgb(156, 163, 175);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+@media (max-width: 767px) {
+  .sx-proof-cell {
+    padding: 0.8rem 0.8rem;
+  }
+
+  .sx-proof-value {
+    font-size: 1.45rem;
+  }
+
+  .sx-proof-label {
+    font-size: 0.72rem;
+  }
+}
+
+/* Dot grid: faint everywhere, emerald around the pointer (rests by the name) */
+.sx-hero-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1.5px);
+  background-size: 28px 28px;
+  -webkit-mask: radial-gradient(120% 95% at 50% 42%, #000 35%, transparent 88%);
+  mask: radial-gradient(120% 95% at 50% 42%, #000 35%, transparent 88%);
+}
+
+.sx-hero-grid-lit {
+  background-image: radial-gradient(rgba(var(--sx-emerald), 0.9) 1.2px, transparent 1.8px);
+  opacity: 0.6;
+  -webkit-mask: radial-gradient(280px circle at calc(28% + var(--sx-dx, 0px)) calc(46% + var(--sx-dy, 0px)), #000, transparent 72%);
+  mask: radial-gradient(280px circle at calc(28% + var(--sx-dx, 0px)) calc(46% + var(--sx-dy, 0px)), #000, transparent 72%);
+}
+
+@media (max-width: 767px) {
+  .sx-hero-grid-lit {
+    -webkit-mask: radial-gradient(220px circle at 50% 26%, #000, transparent 72%);
+    mask: radial-gradient(220px circle at 50% 26%, #000, transparent 72%);
+  }
+}
+
+/* Portrait lens */
+@keyframes sx-lens-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.sx-lens-glow {
+  position: absolute;
+  inset: 4%;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--sx-emerald), 0.34), rgba(var(--sx-emerald), 0.1) 62%, rgba(var(--sx-emerald), 0));
+  filter: blur(26px);
+  animation: sx-lens-breathe 7s ease-in-out infinite;
+}
+
+.sx-orbit {
+  position: absolute;
+  inset: 1.5%;
+  border-radius: 9999px;
+  border: 1px dashed rgba(var(--sx-emerald), 0.3);
+  animation: sx-spin 64s linear infinite;
+}
+
+.sx-orbit::before {
+  content: "";
+  position: absolute;
+  inset: 6.5%;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sx-sat {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--a));
+}
+
+.sx-sat-face {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  display: flex;
+  width: 11%;
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(var(--sx-emerald), 0.35);
+  background: rgba(23, 22, 31, 0.85);
+  box-shadow:
+    0 0 18px rgba(var(--sx-emerald), 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--a)));
+}
+
+/* the icon turns back as the orbit turns, so it always stays upright */
+.sx-sat-face img {
+  animation: sx-spin 64s linear infinite reverse;
+}
+
+/* Glass tags (desktop) */
+.sx-tag-pos {
+  position: absolute;
+  z-index: 20;
+}
+
+.sx-tag-a {
+  top: 10%;
+  left: -6%;
+}
+
+.sx-tag-b {
+  top: 47%;
+  right: -10%;
+}
+
+.sx-tag-c {
+  bottom: 9%;
+  left: 0;
+}
+
+.sx-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  white-space: nowrap;
+  padding: 0.55rem 0.95rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(20, 19, 28, 0.74);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.82rem;
+  font-weight: 600;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 14px 30px -14px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transform: translate3d(calc(var(--sx-nx, 0) * var(--depth, 1) * 18px), calc(var(--sx-ny, 0) * var(--depth, 1) * 14px), 0);
+}
+
+.sx-tag-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: #00e586;
+  box-shadow: 0 0 8px #00e586;
+}
+
+/* Scroll cue: sits above the content sheet's overlap */
+@keyframes sx-drip {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(260%);
+  }
+}
+
+.sx-scroll-cue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6rem;
+  z-index: 10;
+  width: max-content;
+  margin-inline: auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 0.68rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.sx-scroll-line {
+  position: relative;
+  width: 1px;
+  height: 44px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sx-scroll-line::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40%;
+  background: linear-gradient(rgba(var(--sx-emerald), 0), #00e586);
+  animation: sx-drip 2.4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-lens-glow,
+  .sx-orbit,
+  .sx-sat-face img,
+  .sx-scroll-line::after {
+    animation: none;
+  }
+
+  .sx-tag {
+    transform: none;
+  }
+}
