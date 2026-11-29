@@ -1,8 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Image from "next/image";
 import SectionHeading from "../motion/SectionHeading";
+import Reveal from "../motion/Reveal";
 
 const services = [
   {
@@ -37,6 +37,17 @@ const services = [
   },
 ];
 
+/** Torch border: the emerald edge lights up only near the mouse (motion.css .sx-torch).
+ *  One listener for the whole grid; mouse/trackpad only (touch has no hover). */
+function torch(e: React.PointerEvent<HTMLDivElement>) {
+  if (e.pointerType !== "mouse") return;
+  const card = (e.target as HTMLElement).closest<HTMLElement>(".sx-torch");
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty("--sx-mx", `${e.clientX - r.left}px`);
+  card.style.setProperty("--sx-my", `${e.clientY - r.top}px`);
+}
+
 export default function Services() {
   return (
     <section
@@ -59,34 +70,31 @@ export default function Services() {
         className="
           services-grid
         "
+        onPointerMove={torch}
       >
 
         {services.map((service, i) => (
-          <motion.div
-            key={i}
-  initial={{ opacity: 0, y: 40 }}
-  whileInView={{ opacity: 1, y: 0 }}
-  transition={{ duration: 0.5, delay: i * 0.15 }}
-  viewport={{ once: false, amount: 0.3 }}
-  whileHover={{ y: -8 }}
-          className="group relative rounded-2xl p-8
-              w-full max-w-[340px]
+          // Entrance: once, in a gentle left-to-right cascade along each row.
+          // The card itself keeps its own hover transitions (lift, border, glow).
+          <Reveal key={i} delay={(i % 3) * 90} className="w-full max-w-[340px] h-full">
+          <div
+          className="sx-torch group relative rounded-2xl p-8
+              w-full h-full
               flex flex-col items-center text-center
               bg-white/5 backdrop-blur-xl
               border border-white/10
-              hover:border-[#00E586]/40
+              hover:border-[#00E586]/40 hover:-translate-y-2
+              active:scale-[0.985]
               transition-all duration-300 ease-out"
-
-
           >
             {/* Icon */}
             <div
               className="
-              mb-6"
+              mb-6 transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-105"
             >
               <Image
                 src={service.icon}
-                alt={service.title}
+                alt=""
                 width={75}
                 height={75}
               />
@@ -108,7 +116,8 @@ export default function Services() {
               bg-gradient-to-r from-[#00E586]/10 to-transparent
               blur-xl transition-opacity duration-300 pointer-events-none"
             />
-          </motion.div>
+          </div>
+          </Reveal>
         ))}
       </div>
     </section>

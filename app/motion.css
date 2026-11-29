@@ -156,6 +156,46 @@
   animation: sx-spin 14s linear infinite;
 }
 
+/* ---------- Services: torch border (Phase 5) ----------
+   A 1px emerald edge that lights up only around the mouse position
+   (--sx-mx/--sx-my set by Services.tsx). Ring drawn with a mask, so the card's
+   own border, background and hover glow stay exactly as they were. */
+
+.sx-torch::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(
+    200px circle at var(--sx-mx, 50%) var(--sx-my, 0%),
+    rgba(var(--sx-emerald), 0.85),
+    rgba(var(--sx-emerald), 0) 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sx-torch:hover::before {
+    opacity: 1;
+  }
+}
+
+/* ---------- About: reading light (Phase 5) ----------
+   --sx-read (0…1) comes from useReadingLight; unset = fully visible. */
+
+.sx-read {
+  opacity: calc(0.32 + 0.68 * var(--sx-read, 1));
+  transition: opacity 0.2s linear;
+}
+
 /* ---------- Skip link (keyboard users) ---------- */
 
 .sx-skip {
