@@ -6,7 +6,7 @@ import ProjectCard from "./ProjectCard";
 import ProjectDetails from "./ProjectDetails";
 import SectionHeading from "../motion/SectionHeading";
 import Reveal from "../motion/Reveal";
-import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
+import { motion, AnimatePresence, LayoutGroup, MotionConfig } from "framer-motion";
 
 const categories = [
   { label: "Fullstack", key: "fullstack" },
@@ -42,6 +42,8 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
   };
 
   return (
+    // reducedMotion="user": tab glide and card reflow skip transform/layout motion when asked
+    <MotionConfig reducedMotion="user">
     <div className="text-center">
       <SectionHeading
         title="Projects"
@@ -130,5 +132,6 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
 
       <ProjectDetails project={open?.project ?? null} origin={open?.origin} onClose={close} />
     </div>
+    </MotionConfig>
   );
 }

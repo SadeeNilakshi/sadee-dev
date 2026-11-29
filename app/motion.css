@@ -410,6 +410,11 @@
     transition: none;
   }
 
+  .sx-torch::before,
+  .sx-read {
+    transition: none;
+  }
+
   .sx-tilt,
   .sx-hero-spot {
     transform: none;

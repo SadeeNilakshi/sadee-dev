@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import gsap from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
@@ -179,7 +179,9 @@ export default function Navbar() {
   }, []);
 
   return (
-    <>
+    // reducedMotion="user": scoped to the navbar only (no global config, so the protected hero
+    // icons keep their own behaviour); transform/layout motion is skipped for visitors who ask.
+    <MotionConfig reducedMotion="user">
       <nav
         aria-label="Primary"
         className={`
@@ -351,6 +353,6 @@ export default function Navbar() {
           </>
         )}
       </AnimatePresence>
-    </>
+    </MotionConfig>
   );
 }
