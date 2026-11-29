@@ -196,6 +196,50 @@
   transition: opacity 0.2s linear;
 }
 
+/* ---------- Contact photo halo (Phase 7) ---------- */
+
+@keyframes sx-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
+.sx-halo {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: min(78%, 420px);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--sx-emerald), 0.22), rgba(var(--sx-emerald), 0));
+  transform: translate(-50%, -50%);
+  animation: sx-breathe 7s ease-in-out infinite;
+}
+
+/* ---------- Footer back-to-top ring (Phase 7) ----------
+   Full ring at rest; drawn in once when the footer arrives (Reveal variant="draw"). */
+
+.sx-totop-ring {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 4px rgba(var(--sx-emerald), 0.7));
+}
+
+.sx-totop-wrap[data-sx="armed"] .sx-totop-ring {
+  stroke-dashoffset: 100;
+}
+
+.sx-totop-wrap[data-sx="shown"] .sx-totop-ring {
+  transition: stroke-dashoffset 1.4s var(--sx-ease-out) 0.2s;
+}
+
 /* ---------- Skip link (keyboard users) ---------- */
 
 .sx-skip {
@@ -355,9 +399,15 @@
   .sx-hero-line,
   .sx-glint,
   .sx-ring,
+  .sx-halo,
   .sx-nav-in,
   .sx-letter {
     animation: none;
+  }
+
+  .sx-totop-wrap[data-sx] .sx-totop-ring {
+    stroke-dashoffset: 0;
+    transition: none;
   }
 
   .sx-tilt,

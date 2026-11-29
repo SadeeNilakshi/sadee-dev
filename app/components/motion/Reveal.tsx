@@ -8,8 +8,9 @@ type Props = {
   className?: string;
   /** Extra wait before this element starts, in ms (for gentle sequences). */
   delay?: number;
-  /** "rise": the block fades up. "heading": a section header. "seam": a section divider (see motion.css). */
-  variant?: "rise" | "heading" | "seam";
+  /** "rise": the block fades up. "heading": a section header. "seam": a section divider.
+   *  "draw": no movement; children style their own draw-in from the data-sx state (see motion.css). */
+  variant?: "rise" | "heading" | "seam" | "draw";
   id?: string;
   children: ReactNode;
 };
@@ -30,7 +31,14 @@ export default function Reveal({ as: Tag = "div", className = "", delay = 0, var
   useEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion() || !("IntersectionObserver" in window)) return;
-    if (el.getBoundingClientRect().top < window.innerHeight) return; // already in (or above) view
+    const top = el.getBoundingClientRect().top;
+    if (top < window.innerHeight) return; // already in (or above) view
+
+    // Reveal a little after the element enters (12% up from the bottom edge), unless
+    // it sits so close to the end of the page that it could never get that far.
+    const pageEnd = document.documentElement.scrollHeight;
+    const reachable = top + window.scrollY < pageEnd - window.innerHeight * 0.12;
+    const rootMargin = reachable ? "0px 0px -12% 0px" : "0px";
 
     el.dataset.sx = "armed";
     const io = new IntersectionObserver(
@@ -39,7 +47,7 @@ export default function Reveal({ as: Tag = "div", className = "", delay = 0, var
         io.disconnect();
         el.dataset.sx = "shown";
       },
-      { rootMargin: "0px 0px -12% 0px" }
+      { rootMargin }
     );
     io.observe(el);
     return () => {

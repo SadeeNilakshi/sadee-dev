@@ -97,7 +97,7 @@ export default function ScrollLayout({ heroData, projects }: Props) {
   }, []);
 
   return (
-    <main id="main">
+    <main id="main" tabIndex={-1} className="outline-none">
       {/* 🔥 HERO — STICKY BACKGROUND (min-h: phones may need more than one screen) */}
       <section
         ref={heroRef}

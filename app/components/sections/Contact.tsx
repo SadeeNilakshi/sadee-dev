@@ -7,8 +7,8 @@ import {
   FaYoutube,
   FaTiktok,
 } from "react-icons/fa";
-import { motion } from "framer-motion";
 import SectionHeading from "../motion/SectionHeading";
+import Reveal from "../motion/Reveal";
 
 
 export default function Contact() {
@@ -30,13 +30,13 @@ export default function Contact() {
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           {/* LEFT CONTENT */}
           <div>
-            <p className="text-center mx-auto text-white leading-relaxed max-w-xl font-lato">
+            <Reveal as="p" className="text-center mx-auto text-white leading-relaxed max-w-xl font-lato">
               I’m passionate about crafting interfaces that are not only visually
               appealing but also intuitive and user-friendly. I enjoy
               collaborating with teams, solving design challenges, and building
               digital experiences that leave a lasting impression. Feel free to
               reach out — I’d love to hear about your ideas!
-            </p>
+            </Reveal>
 
             {/* CONTACT CARD */}
             <div
@@ -91,16 +91,11 @@ export default function Contact() {
           </div>
 
           {/* RIGHT IMAGE */}
-          <div className="flex justify-center overflow-hidden">
-  <motion.div
-    initial={{ opacity: 0, y: 120 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    transition={{
-  duration: 2,
-  ease: [0.22, 1, 0.36, 1], // premium easing
-}}
-    viewport={{ once: false }} // 👈 IMPORTANT: re-animates every time
-  >
+          {/* Rises once (it used to slide 120px over 2s on every pass), over a
+              soft emerald halo that breathes slowly behind it. */}
+          <div className="relative flex justify-center overflow-hidden">
+  <span aria-hidden className="sx-halo" />
+  <Reveal className="relative">
     <Image
       src="/my_img4.png"
       alt="Sadeesha Nilakshini"
@@ -108,7 +103,7 @@ export default function Contact() {
       height={550}
       className="object-contain"
     />
-  </motion.div>
+  </Reveal>
 </div>
 
         </div>
