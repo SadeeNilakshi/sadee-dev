@@ -79,6 +79,15 @@ const InfinityStage = forwardRef<StageHandle, Props>(function InfinityStage(
     let width = stage.clientWidth;
     let height = stage.clientHeight;
     let curve = measure(geometry(width, height));
+    // Narrow screens: keep wide tags inside the viewport where the loops reach the edges
+    const room = { left: 0, right: 0, half: [] as number[] };
+    const measureRoom = () => {
+      const r = stage.getBoundingClientRect();
+      room.left = r.left;
+      room.right = window.innerWidth - r.right;
+      room.half = itemRefs.current.map((el) => (el ? el.offsetWidth / 2 : 0));
+    };
+    measureRoom();
 
     const order = () => skills.map((s, i) => (input.current.visible.has(s.id) ? i : -1)).filter((i) => i >= 0);
     const targets = () => {
@@ -154,6 +163,10 @@ const InfinityStage = forwardRef<StageHandle, Props>(function InfinityStage(
         const d = (p.z + 1) / 2; // 0 back · 1 front
         const hot = i === hovered || skills[i].id === sel;
         const scale = (hot ? 1.14 : 0.8 + 0.28 * d) * (0.72 + 0.28 * a) * grow;
+        if (width < 640) {
+          const half = (room.half[i] || 0) * scale;
+          p.x = Math.max(half + 6 - room.left, Math.min(width + room.right - half - 6, p.x));
+        }
         const opacity = (hot ? 1 : 0.4 + 0.6 * d) * a;
         el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
         el.style.opacity = opacity.toFixed(3);
@@ -277,6 +290,7 @@ const InfinityStage = forwardRef<StageHandle, Props>(function InfinityStage(
       width = stage.clientWidth;
       height = stage.clientHeight;
       curve = measure(geometry(width, height));
+      measureRoom();
       layoutSvg();
       render();
       kick();
