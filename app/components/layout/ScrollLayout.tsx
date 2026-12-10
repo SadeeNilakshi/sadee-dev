@@ -12,13 +12,16 @@ import SkillsLoop from "../skills/SkillsLoop";
 import Contact from "../sections/Contact";
 import Footer from "../sections/Footer";
 import Reveal from "../motion/Reveal";
+import InfinityMark from "../motion/InfinityMark";
 import { prefersReducedMotion } from "../motion/useMotionPrefs";
 
-/** A faint divider between two sections; an emerald light runs out from its centre once. */
+/** A faint divider between two sections: a small ∞ draws itself at its centre and an
+ *  emerald light runs out from it, once. */
 function Seam() {
   return (
     <Reveal variant="seam" className="sx-seam">
       <span />
+      <InfinityMark className="sx-seam-mark" />
     </Reveal>
   );
 }

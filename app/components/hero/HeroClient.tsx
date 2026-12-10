@@ -3,10 +3,13 @@ export const dynamic = "force-dynamic";
 import { useEffect, useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import gsap from "gsap";
+import ScrollTrigger from "gsap/ScrollTrigger";
 import { motion, Variants } from "framer-motion";
 import { Award } from "lucide-react";
 import { useHeroPointer } from "./useHeroPointer";
 import { prefersReducedMotion } from "../motion/useMotionPrefs";
+
+gsap.registerPlugin(ScrollTrigger);
 
 // Entrance delay for the CSS first-paint animations (motion.css: .sx-hero-in / .sx-hero-line)
 const delay = (ms: number) => ({ "--sx-delay": `${ms}ms` }) as CSSProperties;
@@ -73,12 +76,49 @@ function getDriveDownloadUrl(previewUrl: string) {
 
 
   const heroRef = useRef<HTMLElement>(null);
+  const lensRef = useRef<HTMLDivElement>(null);
+  const orbitRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
   const projectsRef = useRef<HTMLSpanElement>(null);
   const experienceRef = useRef<HTMLSpanElement>(null);
 
-  // Spotlight + portrait tilt follow the pointer (mouse/trackpad only)
+  // Spotlight + portrait tilt + rim light follow the pointer (mouse/trackpad only)
   useHeroPointer(heroRef);
+
+  /* Hand-off to the content: as the sheet rises, the lens recedes and its orbit turns
+     on (scrubbed by scroll). Ambient loops pause once the sheet covers the hero. */
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    let raf = 0;
+    const covered = () => {
+      raf = 0;
+      const on = window.scrollY > hero.offsetHeight * 0.9;
+      if (on !== (hero.dataset.sxCovered === "true")) hero.dataset.sxCovered = on ? "true" : "";
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(covered);
+    };
+    covered();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    let tweens: gsap.core.Tween[] = [];
+    if (!prefersReducedMotion() && lensRef.current && orbitRef.current) {
+      const range = { start: 0, end: () => window.innerHeight, scrub: 0.6 };
+      tweens = [
+        gsap.to(lensRef.current, { scale: 0.86, y: 46, ease: "none", scrollTrigger: { ...range } }),
+        gsap.to(orbitRef.current, { rotate: 70, ease: "none", scrollTrigger: { ...range } }),
+      ];
+    }
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+      tweens.forEach((t) => {
+        t.scrollTrigger?.kill();
+        t.kill();
+      });
+    };
+  }, []);
 
   /* Stats: the real numbers are in the server HTML (no "0+" if JavaScript is slow
      or off). While the stats card is still fading in, they count up once from 0
@@ -119,11 +159,8 @@ function getDriveDownloadUrl(previewUrl: string) {
     <section ref={heroRef} className="relative min-h-screen flex items-center justify-center px-6 pt-24 pb-24 md:py-0 overflow-hidden">
       {/* 🌌 Background */}
       <div className="absolute inset-0 -z-10">
-        <motion.div
-          className="absolute w-[300px] h-[300px] bg-[#00E586]/20 rounded-full blur-3xl top-10 left-10"
-          animate={{ x: [0, 80, 0], y: [0, -40, 0] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-        />
+        {/* drifting emerald glow (CSS, so it can pause while the hero is covered) */}
+        <div aria-hidden className="sx-hero-blob" />
 
         {/* soft emerald spotlight: rests behind the text, drifts toward the pointer */}
         <div aria-hidden className="sx-hero-spot" />
@@ -150,12 +187,21 @@ function getDriveDownloadUrl(previewUrl: string) {
               </span>
             </p>
 
-            <h1 className="font-lato mt-3 md:mt-4 font-extrabold text-white leading-[0.98] tracking-[-0.025em] text-[clamp(2.75rem,6.4vw,5.6rem)]">
-              <span className="sx-mask block pb-[0.06em]">
-                <span className="sx-hero-line" style={delay(150)}>Sadeesha</span>
+            {/* her first name arrives letter by letter; the family name rises and an
+                emerald light sweeps across its gradient */}
+            <h1
+              aria-label="Sadeesha Nilakshini"
+              className="font-lato mt-3 md:mt-4 font-extrabold text-white leading-[0.98] tracking-[-0.025em] text-[clamp(2.75rem,6.4vw,5.6rem)]"
+            >
+              <span aria-hidden className="sx-mask block pb-[0.06em]">
+                {Array.from("Sadeesha").map((ch, i) => (
+                  <span key={i} className="sx-hero-line" style={delay(140 + i * 38)}>
+                    {ch}
+                  </span>
+                ))}
               </span>{" "}
-              <span className="sx-mask block pb-[0.08em]">
-                <span className="sx-hero-line sx-name-accent" style={delay(240)}>Nilakshini</span>
+              <span aria-hidden className="sx-mask block pb-[0.08em]">
+                <span className="sx-hero-line sx-name-accent sx-name-sweep" style={delay(380)}>Nilakshini</span>
               </span>
             </h1>
 
@@ -291,26 +337,38 @@ function getDriveDownloadUrl(previewUrl: string) {
             portrait with its turning ring, and three of her own focus areas on
             glass tags that drift with the pointer at different depths. Flat 2D. */}
         <div className="relative flex items-center justify-center sx-hero-portrait-in" style={delay(200)}>
-          <div className="sx-lens relative w-full max-w-[320px] sm:max-w-[360px] md:max-w-[520px] aspect-square">
-            <div aria-hidden className="sx-lens-glow" />
+          <div ref={lensRef} className="sx-lens relative w-full max-w-[320px] sm:max-w-[360px] md:max-w-[520px] aspect-square">
+            <div aria-hidden className="sx-par sx-par-glow">
+              <div className="sx-lens-glow" />
+            </div>
 
-            <div aria-hidden className="sx-hero-in absolute inset-0" style={delay(650)}>
-              <div className="sx-orbit">
-                {ORBIT.map((tool, i) => (
-                  <span key={tool} className="sx-sat" style={{ "--a": `${i * 90 + 25}deg` } as CSSProperties}>
-                    <span className="sx-sat-face">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- tiny decorative icon */}
-                      <img src={tool} alt="" className="h-[58%] w-[58%] object-contain" />
+            {/* orbit: its lit arc draws itself in, then her tools launch outward from the
+                portrait to their places and keep circling (icons stay upright) */}
+            <div aria-hidden className="sx-par sx-par-orbit">
+              <div ref={orbitRef} className="absolute inset-0">
+                <div className="sx-orbit">
+                  <svg className="sx-orbit-arc" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="49.5" pathLength={1} />
+                  </svg>
+                  {ORBIT.map((tool, i) => (
+                    <span key={tool} className="sx-sat" style={{ "--a": `${i * 90 + 25}deg` } as CSSProperties}>
+                      <span className="sx-sat-pop" style={{ "--i": i } as CSSProperties}>
+                        <span className="sx-sat-face">
+                          {/* eslint-disable-next-line @next/next/no-img-element -- tiny decorative icon */}
+                          <img src={tool} alt="" className="h-[58%] w-[58%] object-contain" />
+                        </span>
+                      </span>
                     </span>
-                  </span>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* pointer tilt (desktop) → float → turning emerald ring + portrait */}
+            {/* pointer tilt (desktop) → float → turning emerald ring + rim light + portrait */}
             <div className="sx-tilt absolute inset-[13%] z-10">
-              <div className="relative h-full w-full animate-[float_6s_ease-in-out_infinite]">
+              <div className="sx-floaty relative h-full w-full animate-[float_6s_ease-in-out_infinite]">
                 <span aria-hidden className="sx-ring" />
+                <span aria-hidden className="sx-lens-rim" />
                 <Image
                   src="/profile.png"
                   alt="Frontend Dev, UI | UX"

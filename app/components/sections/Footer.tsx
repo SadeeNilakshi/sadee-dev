@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { FaWhatsapp, FaEnvelope } from "react-icons/fa";
 import { ArrowUp, Check } from "lucide-react";
+import type { CSSProperties } from "react";
 import Reveal from "../motion/Reveal";
+import Ambient from "../motion/Ambient";
+import InfinityMark from "../motion/InfinityMark";
 import { prefersReducedMotion } from "../motion/useMotionPrefs";
 
 const EMAIL = "sadeeshanilakshi25@gmail.com";
@@ -39,14 +42,16 @@ export default function Footer() {
     timer.current = setTimeout(() => setCopy("idle"), result === "copied" ? 2200 : 4000);
   };
 
+  // Back to the top with the site's own glide (the navbar drives it and keeps "Home"
+  // highlighted on the way); an instant jump under reduced motion.
   const toTop = () => {
-    const root = document.documentElement;
     if (prefersReducedMotion()) {
+      const root = document.documentElement;
       root.style.scrollBehavior = "auto"; // the site's global smooth scrolling would still animate
       window.scrollTo(0, 0);
       root.style.scrollBehavior = "";
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.dispatchEvent(new CustomEvent("sx:goto", { detail: "hero" }));
     }
     document.querySelector<HTMLElement>("#main")?.focus({ preventScroll: true });
   };
@@ -54,9 +59,16 @@ export default function Footer() {
   return (
     <footer
       id="footer"
-      className="w-full bg-black/60 backdrop-blur-md border-t border-white/10 text-white px-4 sm:px-6 py-10"
+      className="sx-foot relative w-full overflow-hidden bg-black/60 backdrop-blur-md border-t border-white/10 text-white px-4 sm:px-6 pt-12 pb-10"
     >
-      <div className="max-w-6xl mx-auto flex flex-col items-center gap-6">
+      {/* the site's ∞, drawn in when the footer arrives, with a light that keeps running it */}
+      <Ambient className="flex justify-center">
+        <Reveal variant="draw" className="sx-foot-mark">
+          <InfinityMark />
+        </Reveal>
+      </Ambient>
+
+      <div className="relative max-w-6xl mx-auto mt-6 flex flex-col items-center gap-6">
         {/* TEXT */}
         <Reveal as="p" className="text-center text-sm sm:text-lg font-lato text-white/80 max-w-xl">
           Crafted with code, creativity, and a dash of curiosity — thanks for
@@ -136,6 +148,20 @@ export default function Footer() {
           </button>
         </Reveal>
       </div>
+
+      {/* signature: the outlined wordmark rises letter by letter */}
+      <Reveal as="p" variant="draw" className="sx-foot-word">
+        <span className="sr-only">Sadeesha.dev</span>
+        <span aria-hidden>
+          {Array.from("Sadeesha.dev").map((ch, i) => (
+            <span key={i} className="sx-fw">
+              <span className={i >= 8 ? "sx-fw-tld" : undefined} style={{ "--i": i } as CSSProperties}>
+                {ch}
+              </span>
+            </span>
+          ))}
+        </span>
+      </Reveal>
     </footer>
   );
 }

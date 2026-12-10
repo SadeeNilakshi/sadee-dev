@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AnimatePresence, motion, useDragControls, useReducedMotion, type PanInfo } from "framer-motion";
@@ -163,7 +163,7 @@ function Panel({ project, origin, onClose }: { project: Project; origin?: string
 
         <div className="overflow-y-auto overscroll-contain">
           {/* MEDIA */}
-          <div className="relative w-full aspect-video bg-black">
+          <div className="sx-dv-media relative w-full aspect-video bg-black">
             {project.video ? (
               <video controls autoPlay playsInline className="absolute inset-0 w-full h-full object-contain">
                 <source src={project.video} type="video/mp4" />
@@ -177,14 +177,16 @@ function Panel({ project, origin, onClose }: { project: Project; origin?: string
 
           {/* TEXT */}
           <div className="p-6 md:p-8 text-left">
-            <h3 id={titleId} className="text-xl md:text-2xl font-semibold text-white">
+            <h3 id={titleId} className="sx-dv-in text-xl md:text-2xl font-semibold text-white" style={{ "--d": 0 } as CSSProperties}>
               {project.name}
             </h3>
-            <span aria-hidden className="block mt-3 h-[2px] w-14 rounded-full bg-gradient-to-r from-[#00E586] to-transparent" />
-            <p className="mt-4 text-white/75 leading-relaxed whitespace-pre-line">{project.description}</p>
+            <span aria-hidden className="sx-dv-rule block mt-3 h-[2px] w-14 rounded-full bg-gradient-to-r from-[#00E586] to-transparent" />
+            <p className="sx-dv-in mt-4 text-white/75 leading-relaxed whitespace-pre-line" style={{ "--d": 1 } as CSSProperties}>
+              {project.description}
+            </p>
 
             {/* LINKS — the same rules as the card */}
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="sx-dv-in mt-8 flex flex-wrap gap-3" style={{ "--d": 2 } as CSSProperties}>
               {(project.git_link || project.video) && (
                 <a
                   href={project.git_link || project.live_link}

@@ -10,6 +10,7 @@ const clamp = (v: number) => Math.max(-1, Math.min(1, v));
  * toward the pointer (one animation frame at a time, stopping once settled):
  *   --sx-dx / --sx-dy  offset (px) of the spotlight from its resting spot
  *   --sx-nx / --sx-ny  pointer position across the hero, -1…1 (portrait tilt)
+ *   --sx-ang           direction from the portrait to the pointer (rim light)
  * Mouse/trackpad only, never under reduced motion, idle while the content sheet
  * covers the hero. Without it the variables stay unset and everything rests.
  */
@@ -25,7 +26,8 @@ export function useHeroPointer(ref: RefObject<HTMLElement | null>) {
       y: spot ? spot.offsetTop + spot.offsetHeight / 2 : hero.offsetHeight * 0.45,
     });
 
-    const cur = { dx: 0, dy: 0, nx: 0, ny: 0 };
+    const REST_ANG = -40; // the rim light rests at the top left
+    const cur = { dx: 0, dy: 0, nx: 0, ny: 0, ang: REST_ANG };
     let target = { ...cur };
     let raf = 0;
 
@@ -34,6 +36,7 @@ export function useHeroPointer(ref: RefObject<HTMLElement | null>) {
       hero.style.setProperty("--sx-dy", `${cur.dy.toFixed(1)}px`);
       hero.style.setProperty("--sx-nx", cur.nx.toFixed(4));
       hero.style.setProperty("--sx-ny", cur.ny.toFixed(4));
+      hero.style.setProperty("--sx-ang", `${cur.ang.toFixed(1)}deg`);
     };
 
     const tick = () => {
@@ -43,6 +46,10 @@ export function useHeroPointer(ref: RefObject<HTMLElement | null>) {
         cur[k] += d * 0.1;
         if (Math.abs(d) > (k === "dx" || k === "dy" ? 0.4 : 0.001)) moving = true;
       }
+      // angles take the short way round
+      const da = ((((target.ang - cur.ang) % 360) + 540) % 360) - 180;
+      cur.ang += da * 0.12;
+      if (Math.abs(da) > 0.2) moving = true;
       apply();
       raf = moving ? requestAnimationFrame(tick) : 0;
     };
@@ -59,16 +66,21 @@ export function useHeroPointer(ref: RefObject<HTMLElement | null>) {
       const x = (e.clientX - r.left) / scale;
       const y = (e.clientY - r.top) / scale;
       const h = home();
+      const lens = hero.querySelector<HTMLElement>(".sx-lens")?.getBoundingClientRect();
+      const ang = lens
+        ? (Math.atan2(e.clientY - (lens.top + lens.height / 2), e.clientX - (lens.left + lens.width / 2)) * 180) / Math.PI
+        : REST_ANG;
       target = {
         dx: x - h.x,
         dy: y - h.y,
         nx: clamp((x / hero.offsetWidth) * 2 - 1),
         ny: clamp((y / hero.offsetHeight) * 2 - 1),
+        ang,
       };
       kick();
     };
     const onLeave = () => {
-      target = { dx: 0, dy: 0, nx: 0, ny: 0 };
+      target = { dx: 0, dy: 0, nx: 0, ny: 0, ang: REST_ANG };
       kick();
     };
 
@@ -78,7 +90,7 @@ export function useHeroPointer(ref: RefObject<HTMLElement | null>) {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
-      for (const v of ["--sx-dx", "--sx-dy", "--sx-nx", "--sx-ny"]) hero.style.removeProperty(v);
+      for (const v of ["--sx-dx", "--sx-dy", "--sx-nx", "--sx-ny", "--sx-ang"]) hero.style.removeProperty(v);
     };
   }, [ref]);
 }

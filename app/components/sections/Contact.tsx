@@ -9,6 +9,8 @@ import {
 } from "react-icons/fa";
 import SectionHeading from "../motion/SectionHeading";
 import Reveal from "../motion/Reveal";
+import Ambient from "../motion/Ambient";
+import PanelTrace from "./PanelTrace";
 
 
 export default function Contact() {
@@ -88,14 +90,16 @@ export default function Contact() {
                 </div>
               </div>
             </div>
+            {/* a light traces the panel's outline once (overlay beside it, not part of it) */}
+            <PanelTrace />
           </div>
 
           {/* RIGHT IMAGE */}
           {/* Rises once (it used to slide 120px over 2s on every pass), over a
               soft emerald halo that breathes slowly behind it. */}
-          <div className="relative flex justify-center overflow-hidden">
+          <Ambient className="relative flex justify-center overflow-hidden">
   <span aria-hidden className="sx-halo" />
-  <Reveal className="relative">
+  <Reveal className="sx-contact-photo relative">
     <Image
       src="/my_img4.png"
       alt="Sadeesha Nilakshini"
@@ -104,7 +108,7 @@ export default function Contact() {
       className="object-contain"
     />
   </Reveal>
-</div>
+</Ambient>
 
         </div>
       </div>

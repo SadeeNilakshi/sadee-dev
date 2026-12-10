@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import Image from "next/image";
 import { Project } from "@/lib/getProjects";
 import { Maximize2 } from "lucide-react";
@@ -14,9 +14,11 @@ type Props = {
   featured?: boolean;
   /** Category name shown above the title. */
   label?: string;
+  /** Position in the category (staggers the entrance after a category switch). */
+  index?: number;
 };
 
-export default function ProjectCard({ project, onOpen, featured = false, label }: Props) {
+export default function ProjectCard({ project, onOpen, featured = false, label, index = 0 }: Props) {
   const cardRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -52,6 +54,33 @@ export default function ProjectCard({ project, onOpen, featured = false, label }
     return () => io.disconnect();
   }, []);
 
+  /* Mouse over the media: the picture pans gently toward the pointer and the
+     "View details" chip follows it. Batched to one write per frame. */
+  const pan = useRef({ raf: 0, x: 0, y: 0, w: 0, h: 0 });
+  const onMediaMove = (e: PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    Object.assign(pan.current, { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height });
+    if (pan.current.raf) return;
+    pan.current.raf = requestAnimationFrame(() => {
+      const { x, y, w, h } = pan.current;
+      pan.current.raf = 0;
+      el.style.setProperty("--px", ((x / w) * 2 - 1).toFixed(3));
+      el.style.setProperty("--py", ((y / h) * 2 - 1).toFixed(3));
+      el.style.setProperty("--vx", `${x.toFixed(0)}px`);
+      el.style.setProperty("--vy", `${y.toFixed(0)}px`);
+      el.dataset.panning = "true";
+    });
+  };
+  const onMediaLeave = (e: PointerEvent<HTMLButtonElement>) => {
+    const el = e.currentTarget;
+    cancelAnimationFrame(pan.current.raf);
+    pan.current.raf = 0;
+    for (const v of ["--px", "--py", "--vx", "--vy"]) el.style.removeProperty(v);
+    delete el.dataset.panning;
+  };
+
   const open = () => {
     videoRef.current?.pause();
     const r = cardRef.current?.getBoundingClientRect();
@@ -64,11 +93,19 @@ export default function ProjectCard({ project, onOpen, featured = false, label }
     <article
       ref={cardRef}
       className={`sx-pcard group${featured ? " sx-pcard-featured" : ""}`}
+      style={{ "--ci": index } as CSSProperties}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
       {/* MEDIA — opens the details view */}
-      <button type="button" onClick={open} aria-label={`Open details: ${project.name}`} className="sx-pcard-media">
+      <button
+        type="button"
+        onClick={open}
+        onPointerMove={onMediaMove}
+        onPointerLeave={onMediaLeave}
+        aria-label={`Open details: ${project.name}`}
+        className="sx-pcard-media"
+      >
         {project.video ? (
           <video ref={videoRef} muted loop playsInline preload="metadata" className="h-full w-full object-cover">
             <source src={project.video} type="video/mp4" />

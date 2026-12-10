@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { BadgeCheck, GraduationCap, Handshake, Layers } from "lucide-react";
 import SectionHeading from "../motion/SectionHeading";
 import Reveal from "../motion/Reveal";
@@ -29,7 +30,55 @@ const facts = [
   },
 ];
 
+const QUOTE = "Design isn’t just how it looks — it’s how it works and how it feels.";
+
 export default function AboutClient() {
+  const storyRef = useRef<HTMLDivElement>(null);
+
+  /* Reading rail (two-column layout): as the story is read, a line fills down the facts
+     panel and each fact lights in turn. Only adds light — nothing is ever dimmed — and
+     only writes when a value changes. */
+  useEffect(() => {
+    const story = storyRef.current;
+    const panel = story?.parentElement?.querySelector<HTMLElement>(".sx-about-panel");
+    if (!story || !panel) return;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const facts = Array.from(panel.querySelectorAll<HTMLElement>(".sx-about-fact"));
+    let raf = 0;
+    let last = -1;
+    const update = () => {
+      raf = 0;
+      if (!wide.matches) {
+        panel.style.removeProperty("--sx-read");
+        facts.forEach((f) => delete f.dataset.lit);
+        last = -1;
+        return;
+      }
+      const r = story.getBoundingClientRect();
+      const line = window.innerHeight * 0.62;
+      const p = Math.max(0, Math.min(1, (line - r.top) / (r.height || 1)));
+      const q = Math.round(p * 200) / 200;
+      if (q === last) return;
+      last = q;
+      panel.style.setProperty("--sx-read", String(q));
+      facts.forEach((f, i) => {
+        const on = q >= (i + 0.35) / facts.length;
+        if (on !== (f.dataset.lit === "true")) f.dataset.lit = on ? "true" : "";
+      });
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
     <section id="about" className="relative w-full py-6 md:py-12 px-6">
       <SectionHeading
@@ -42,12 +91,22 @@ export default function AboutClient() {
           and the story itself. Below that: story first, then the facts as a grid. */}
       <div className="sx-about mx-auto max-w-6xl">
         {/* ── Story ── */}
-        <div className="sx-about-story">
-          <Reveal as="blockquote" className="sx-about-quote">
+        <div ref={storyRef} className="sx-about-story">
+          {/* the pull quote rises word by word, after its mark lands */}
+          <Reveal as="blockquote" variant="draw" className="sx-about-quote">
             <span aria-hidden className="sx-about-quote-mark">
               &ldquo;
             </span>
-            Design isn&rsquo;t just how it looks &mdash; it&rsquo;s how it works and how it feels.
+            <span className="sr-only">{QUOTE}</span>
+            <span aria-hidden>
+              {QUOTE.split(" ").map((w, i) => (
+                <span key={i}>
+                  <span className="sx-qw">
+                    <span style={{ "--i": i } as CSSProperties}>{w}</span>
+                  </span>{" "}
+                </span>
+              ))}
+            </span>
           </Reveal>
 
           <Reveal as="p" delay={80} className="sx-about-lead">
@@ -85,9 +144,10 @@ export default function AboutClient() {
             </span>
           </div>
 
+          {/* the facts list carries the reading rail (its ::before / ::after, 1024+) */}
           <dl className="sx-about-facts">
-            {facts.map(({ icon: Icon, label, lines }) => (
-              <div key={label} className="sx-about-fact">
+            {facts.map(({ icon: Icon, label, lines }, i) => (
+              <div key={label} className="sx-about-fact" style={{ "--k": i } as CSSProperties}>
                 <span aria-hidden className="sx-about-fact-icon">
                   <Icon size={18} strokeWidth={2} />
                 </span>

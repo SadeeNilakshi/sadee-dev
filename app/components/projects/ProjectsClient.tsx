@@ -31,6 +31,8 @@ const columnsFor = (n: number) => (n <= 3 ? Math.max(n, 1) : n === 4 ? 4 : 3);
 
 export default function ProjectsClient({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState("fullstack");
+  const [switched, setSwitched] = useState(false); // cards stagger in after the first category change
+  const [arrived, setArrived] = useState(false); // pulse after "See related work" brings the visitor here
   const [dir, setDir] = useState(1);
   const [open, setOpen] = useState<{ project: Project; origin: string } | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -42,6 +44,7 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
       const to = categories.findIndex((c) => c.key === key);
       if (to === from || to < 0) return;
       setDir(to > from ? 1 : -1);
+      setSwitched(true);
       setActive(key);
     },
     [active]
@@ -51,11 +54,19 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
   useEffect(() => {
     const onTab = (e: Event) => {
       const key = (e as CustomEvent<string>).detail;
-      if (categories.some((c) => c.key === key)) select(key);
+      if (!categories.some((c) => c.key === key)) return;
+      select(key);
+      setArrived(true);
     };
     window.addEventListener("sx:project-tab", onTab);
     return () => window.removeEventListener("sx:project-tab", onTab);
   }, [select]);
+
+  useEffect(() => {
+    if (!arrived) return;
+    const t = setTimeout(() => setArrived(false), 2200);
+    return () => clearTimeout(t);
+  }, [arrived]);
 
   const filtered = projects.filter((p) => inCategory(p, active));
   const [featured, ...rest] = filtered; // newest first (ordered by createdAt)
@@ -167,9 +178,18 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
           role="tabpanel"
           aria-labelledby={`sx-tab-${active}`}
           className="mt-12 md:mt-14 text-left"
+          data-arrived={arrived ? "" : undefined}
         >
           <AnimatePresence mode="wait" initial={false} custom={dir}>
-            <motion.div key={active} custom={dir} variants={slide} initial="enter" animate="center" exit="exit">
+            <motion.div
+              key={active}
+              custom={dir}
+              variants={slide}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              data-anim={switched ? "" : undefined}
+            >
               <div ref={setScroller} className="sx-pgrid">
                 {featured && (
                   <div className="sx-pfeat">
@@ -177,17 +197,19 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
                       project={featured}
                       featured
                       label={label}
+                      index={0}
                       onOpen={(origin) => setOpen({ project: featured, origin })}
                     />
                   </div>
                 )}
                 {rest.length > 0 && (
                   <div className="sx-plist" style={{ "--cols": columnsFor(rest.length) } as CSSProperties}>
-                    {rest.map((project) => (
+                    {rest.map((project, i) => (
                       <ProjectCard
                         key={project.id}
                         project={project}
                         label={label}
+                        index={i + 1}
                         onOpen={(origin) => setOpen({ project, origin })}
                       />
                     ))}

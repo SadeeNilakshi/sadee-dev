@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 import gsap from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { prefersReducedMotion } from "./motion/useMotionPrefs";
+import InfinityMark from "./motion/InfinityMark";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -13,6 +14,7 @@ const navLinks = [
   { name: "Home", href: "#hero" },
   { name: "Services", href: "#services" },
   { name: "About", href: "#about" },
+  { name: "Skills", href: "#skills" },
   { name: "Stacks", href: "#stacks" },
   { name: "Projects", href: "#projects" },
   { name: "Contact", href: "#contact" },
@@ -208,14 +210,18 @@ export default function Navbar() {
           }
         `}
       >
-        <div className="max-w-7xl mx-auto md:px-6 md:py-4 flex items-center justify-between gap-6">
+        <div
+          className={`max-w-7xl mx-auto md:px-4 flex items-center justify-between gap-6 transition-[padding] duration-500 ease-out ${
+            scrolled ? "md:py-3" : "md:py-4"
+          }`}
+        >
           {/* Desktop links */}
-          <ul className="hidden md:flex gap-8">
+          <ul className="hidden md:flex gap-7 lg:gap-8">
             {navLinks.map((link) => {
               const id = link.href.slice(1);
               const isActive = active === id;
               return (
-                <li key={link.name} className="relative">
+                <li key={link.name} className="relative isolate">
                   <a
                     href={link.href}
                     onClick={(e) => onLink(e, id)}
@@ -233,12 +239,21 @@ export default function Navbar() {
                       />
                     )}
                   </a>
-                  {/* the active underline glides from link to link */}
+                  {/* the active link sits on a soft emerald lens, and its underline (a pen
+                      stroke with an anchor at each end) glides from link to link with it */}
+                  {isActive && (
+                    <motion.span
+                      layoutId="sx-nav-lens"
+                      aria-hidden
+                      className="pointer-events-none absolute -inset-x-3 -inset-y-1.5 -z-10 rounded-lg bg-[#00E586]/[0.07] shadow-[inset_0_0_0_1px_rgba(0,229,134,0.16)]"
+                      transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                    />
+                  )}
                   {isActive && (
                     <motion.span
                       layoutId="sx-nav-underline"
                       aria-hidden
-                      className="pointer-events-none absolute left-0 -bottom-1 h-[2px] w-full rounded-full bg-[#00E586] shadow-[0_0_10px_rgba(0,229,134,0.7)]"
+                      className="sx-nav-ink pointer-events-none absolute left-0 -bottom-1 h-[2px] w-full rounded-full bg-[#00E586] shadow-[0_0_10px_rgba(0,229,134,0.7)]"
                       transition={{ type: "spring", stiffness: 420, damping: 36 }}
                     />
                   )}
@@ -323,7 +338,7 @@ export default function Navbar() {
               role="dialog"
               aria-modal="true"
               aria-label="Site menu"
-              className="md:hidden fixed inset-x-4 top-[76px] z-50 origin-top-right rounded-3xl p-3
+              className="md:hidden fixed inset-x-4 top-[76px] z-50 origin-top-right overflow-hidden rounded-3xl p-3
                          bg-[#0F0E16]/95 backdrop-blur-xl border border-white/10
                          shadow-[0_24px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(0,229,134,0.12)]"
               initial={{ opacity: 0, scale: 0.92, y: -8 }}
@@ -331,16 +346,17 @@ export default function Navbar() {
               exit={{ opacity: 0, scale: 0.96, y: -6 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
-              <ul className="flex flex-col">
+              <InfinityMark className="sx-sheet-mark" />
+              <ul className="relative flex flex-col">
                 {navLinks.map((link, i) => {
                   const id = link.href.slice(1);
                   const isActive = active === id;
                   return (
                     <motion.li
                       key={link.name}
-                      initial={{ opacity: 0, x: 14 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.05 + i * 0.04, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                      initial={{ opacity: 0, x: 18, filter: "blur(2px)" }}
+                      animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                      transition={{ delay: 0.06 + i * 0.045, duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <a
                         href={link.href}
@@ -350,10 +366,14 @@ export default function Navbar() {
                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E586]/70
                           ${isActive ? "text-[#00E586] bg-[#00E586]/[0.07]" : "text-white/75 hover:text-white hover:bg-white/5"}`}
                       >
-                        {link.name}
-                        {isActive && (
-                          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#00E586] shadow-[0_0_8px_rgba(0,229,134,0.9)]" />
-                        )}
+                        <span className="flex items-baseline gap-3">
+                          {/* position in the page (the sections' order) */}
+                          <span aria-hidden className={`font-mono text-xs tabular-nums ${isActive ? "text-[#00E586]" : "text-white/30"}`}>
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
+                          {link.name}
+                        </span>
+                        {isActive && <span aria-hidden className="sx-sheet-anchor" />}
                       </a>
                     </motion.li>
                   );
