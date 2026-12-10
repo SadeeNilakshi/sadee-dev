@@ -5,6 +5,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { BadgeCheck, GraduationCap, Handshake, Layers } from "lucide-react";
 import SectionHeading from "../motion/SectionHeading";
 import Reveal from "../motion/Reveal";
+import MiniMe from "../minime/MiniMe";
 
 // Facts panel: the highlight lines, word for word as before, now grouped as facts.
 const facts = [
@@ -133,6 +134,9 @@ export default function AboutClient() {
         </div>
 
         {/* ── Facts panel ── */}
+        {/* her Mini-Me stands on the facts panel (the panel keeps its sticky reading rail) */}
+        <div className="sx-about-side">
+        <MiniMe />
         <Reveal as="aside" className="sx-about-panel" delay={120}>
           <div className="sx-about-id">
             <span className="sx-about-avatar">
@@ -163,6 +167,7 @@ export default function AboutClient() {
             ))}
           </dl>
         </Reveal>
+        </div>
       </div>
     </section>
   );

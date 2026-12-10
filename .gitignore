@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local 3D model sources (Meshy exports, Blender file, reference image) — kept on disk, never committed
+/reference/

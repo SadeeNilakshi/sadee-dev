@@ -6,6 +6,7 @@ import "./globals.css";
 import "./motion.css";
 import "./skills.css";
 import "./flow.css";
+import "./minime.css";
 import Navbar from "./components/Navbar";
 
 
