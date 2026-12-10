@@ -403,8 +403,7 @@ transformed = mix(transformed, uPivot + uHead * (transformed - uPivot), sxHead(p
 
   return (
     <div ref={wrapRef} className={`sx-minime ${className}`} aria-hidden data-ready={ready ? "" : undefined}>
-      {/* still picture of the same figure on a simple plate: first paint, reduced motion, no WebGL */}
-      <span className="sx-minime-plate" />
+      {/* still of the same view: first paint, reduced motion, no WebGL */}
       {/* eslint-disable-next-line @next/next/no-img-element -- small local still, swapped for the 3D view */}
       <img className="sx-minime-poster" src={POSTER} alt="" loading="lazy" decoding="async" />
       <div ref={canvasHost} className="sx-minime-canvas" />

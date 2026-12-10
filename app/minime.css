@@ -48,35 +48,13 @@
   }
 }
 
-/* fallback plate under the still picture (the 3D view draws its own pedestal) */
-.sx-minime-plate {
-  position: absolute;
-  left: 50%;
-  bottom: 4%;
-  width: 66%;
-  height: 7%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #1b1a24, #121119);
-  box-shadow:
-    inset 0 2px 0 rgba(var(--sx-emerald), 0.7),
-    0 10px 26px -6px rgba(var(--sx-emerald), 0.45);
-  transform: translateX(-50%);
-  transition: opacity 0.5s ease;
-  pointer-events: none;
-}
-
-.sx-minime[data-ready] .sx-minime-plate {
-  opacity: 0;
-}
-
+/* still of the same 3D view (figure + pedestal), same framing: the swap is seamless */
 .sx-minime-poster {
   position: absolute;
-  top: 4%;
-  left: 50%;
-  height: 82%;
-  width: auto;
-  max-width: none;
-  transform: translateX(-50%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   transition: opacity 0.5s ease;
   pointer-events: none;
 }
