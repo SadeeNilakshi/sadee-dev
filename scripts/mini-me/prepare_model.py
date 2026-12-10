@@ -62,34 +62,39 @@ def smoothstep(e0, e1, x):
 vg = ob.vertex_groups.new(name="face")
 for vtx in me.vertices:
     c = vtx.co
-    w = smoothstep(0.40, 0.47, c.z) * (1 - smoothstep(0.70, 0.76, c.z))  # chin .. brow
-    w *= 1 - smoothstep(0.085, 0.125, abs(c.x))  # cheeks, not the hair beside them
-    w *= 1 - smoothstep(-0.10, -0.02, c.y)  # front of the head only
+    # measured: neck 0.40-0.47, chin underside 0.48, eyes ~0.70, cap brim 0.90
+    w = smoothstep(0.45, 0.50, c.z) * (1 - smoothstep(0.80, 0.85, c.z))  # chin .. brow
+    w *= 1 - smoothstep(0.10, 0.14, abs(c.x))  # cheeks and jaw, not the hair beside them
+    w *= 1 - smoothstep(-0.10, -0.03, c.y)  # front of the head only
     if w > 0.001:
         vg.add([vtx.index], w, "REPLACE")
 # the same mask, wider, for the bake: the face always takes the reference colours
 fm = me.color_attributes.new("facemask", "FLOAT_COLOR", "POINT")
 for vtx in me.vertices:
     c = vtx.co
-    w = smoothstep(0.38, 0.45, c.z) * (1 - smoothstep(0.72, 0.78, c.z))
-    w *= 1 - smoothstep(0.10, 0.15, abs(c.x))
-    w *= 1 - smoothstep(-0.06, 0.02, c.y)
+    w = smoothstep(0.40, 0.46, c.z) * (1 - smoothstep(0.86, 0.90, c.z))  # neck .. brim
+    w *= 1 - smoothstep(0.14, 0.19, abs(c.x))
+    w *= 1 - smoothstep(-0.05, 0.02, c.y)
     fm.data[vtx.index].color = (w, w, w, 1)
 
-dup = ob.copy(); dup.data = ob.data.copy(); bpy.context.collection.objects.link(dup)
-sm = dup.modifiers.new("sm", "SMOOTH"); sm.factor = 0.9; sm.iterations = 25; sm.vertex_group = "face"
-bpy.context.view_layer.objects.active = dup
-bpy.ops.object.modifier_apply(modifier=sm.name)
-bpy.context.view_layer.objects.active = ob
-dt = ob.modifiers.new("dt", "DATA_TRANSFER")
-dt.object = dup
-dt.use_loop_data = True
-dt.data_types_loops = {"CUSTOM_NORMAL"}
-dt.loop_mapping = "NEAREST_POLYNOR"
-dt.vertex_group = "face"
-bpy.ops.object.modifier_apply(modifier=dt.name)
-bpy.data.objects.remove(dup, do_unlink=True)
-ob.vertex_groups.clear()
+SMOOTH_FACE = "nosmooth" not in args  # shading-normal smoothing of the face (optional)
+if SMOOTH_FACE:
+    dup = ob.copy(); dup.data = ob.data.copy(); bpy.context.collection.objects.link(dup)
+    sm = dup.modifiers.new("sm", "SMOOTH"); sm.factor = 0.9; sm.iterations = 25; sm.vertex_group = "face"
+    bpy.context.view_layer.objects.active = dup
+    bpy.ops.object.modifier_apply(modifier=sm.name)
+    bpy.context.view_layer.objects.active = ob
+    dt = ob.modifiers.new("dt", "DATA_TRANSFER")
+    dt.object = dup
+    dt.use_loop_data = True
+    dt.data_types_loops = {"CUSTOM_NORMAL"}
+    dt.loop_mapping = "NEAREST_POLYNOR"
+    dt.vertex_group = "face"
+    bpy.ops.object.modifier_apply(modifier=dt.name)
+    bpy.data.objects.remove(dup, do_unlink=True)
+    ob.vertex_groups.clear()
+else:
+    ob.vertex_groups.clear()
 
 # bounds (Blender: Z up, front faces -Y)
 xs = [v.co.x for v in me.vertices]
@@ -101,6 +106,23 @@ bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.uv.smart_project(angle_limit=math.radians(80), island_margin=0.012, area_weight=0.6)
 bpy.ops.object.mode_set(mode="OBJECT")
+# The face gets its own island, projected straight from the front: no seams across it
+# and about four times the texels (Meshy's dented face otherwise splits into tiny
+# islands whose edges show as specks at small sizes).
+uv = me.uv_layers.active.data
+FZ0, FZ1, FX = 0.38, 0.88, 0.26  # neck..brim, and out into the hair at the sides
+for poly in me.polygons:
+    c = poly.center
+    # the whole front of the head and the neck: its edges then fall in the black hair
+    # and the collar, where a seam can't show
+    is_face = FZ0 <= c.z <= FZ1 and abs(c.x) <= FX and c.y < 0.0 and poly.normal.y < 0.55
+    for li in poly.loop_indices:
+        co = me.vertices[me.loops[li].vertex_index].co
+        if is_face:
+            uv[li].uv = (0.73 + (co.x + FX) / (2 * FX) * 0.26,
+                         0.012 + (co.z - FZ0) / (2 * FX) * 0.26)
+        else:
+            uv[li].uv = (uv[li].uv[0] * 0.72, uv[li].uv[1] * 0.72)
 
 # 3. bake source material
 x0, x1, y0, y1, iw, ih = [float(v) for v in open(os.path.join(WORK, "bbox.txt")).read().split()]
