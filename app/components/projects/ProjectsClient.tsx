@@ -123,7 +123,7 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
 
       {/* TABS — a soft emerald pill and the original gradient underline glide to the
           selected category; each tab shows how many projects it holds. */}
-      <div role="tablist" aria-label="Project categories" className="flex justify-center gap-1.5 sm:gap-3 md:gap-6 mt-8 flex-wrap px-4 sm:px-6">
+      <div role="tablist" aria-label="Project categories" className="flex justify-center gap-1 sm:gap-3 md:gap-6 mt-8 flex-wrap px-2 sm:px-6">
         {categories.map((cat, i) => {
           const selected = active === cat.key;
           const count = projects.filter((p) => inCategory(p, cat.key)).length;
@@ -140,7 +140,7 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
               tabIndex={selected ? 0 : -1}
               onClick={() => select(cat.key)}
               onKeyDown={(e) => onTabKey(e, i)}
-              className={`relative px-3 sm:px-4 py-2 text-md md:text-lg font-lato rounded-full transition-colors duration-300
+              className={`relative px-2.5 sm:px-4 py-2 text-[15px] sm:text-base md:text-lg font-lato whitespace-nowrap rounded-full transition-colors duration-300
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E586]/70
                 ${selected ? "text-white" : "text-white/60 hover:text-white/90"}`}
             >
@@ -154,7 +154,7 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
               )}
               <span className="relative">
                 {cat.label}
-                <span className={`ml-2 text-xs tabular-nums ${selected ? "text-[#00E586]" : "text-white/40"}`}>{count}</span>
+                <span className={`ml-1.5 sm:ml-2 text-xs tabular-nums ${selected ? "text-[#00E586]" : "text-white/40"}`}>{count}</span>
               </span>
               {selected && (
                 <motion.span

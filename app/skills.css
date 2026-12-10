@@ -482,6 +482,20 @@
   }
 }
 
+/* small phones: smaller tags, so the loop isn't crowded */
+@media (max-width: 420px) {
+  .sx-inf-chip {
+    gap: 0.28rem;
+    padding: 0.3rem 0.55rem 0.3rem 0.38rem;
+    font-size: 0.68rem;
+  }
+
+  .sx-inf-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sx-skl-pill,
   .sx-skl-switch-btn,

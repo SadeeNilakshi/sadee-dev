@@ -125,7 +125,7 @@ export default function Footer() {
         <div className="w-full max-w-md border-t border-white/30" />
 
         {/* FOOTER BOTTOM */}
-        <div className="text-[10px] sm:text-xs text-white/70 flex flex-wrap justify-center items-center gap-1 text-center">
+        <div className="text-xs text-white/70 flex flex-wrap justify-center items-center gap-1 text-center">
           <span>Copyright ©</span>
           <strong className="text-white font-semibold">Sadeesha.dev</strong>
           <span>All Rights Reserved.</span>
