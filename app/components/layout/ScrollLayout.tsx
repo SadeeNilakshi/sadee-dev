@@ -8,6 +8,7 @@ import HeroClient from "../hero/HeroClient";
 import Services from "../sections/Services";
 import About from "../sections/AboutClient";
 import Stacks from "../sections/Stacks";
+import SkillsLoop from "../skills/SkillsLoop";
 import Contact from "../sections/Contact";
 import Footer from "../sections/Footer";
 import Reveal from "../motion/Reveal";
@@ -135,6 +136,13 @@ export default function ScrollLayout({ heroData, projects }: Props) {
 
   <section>
     <About />
+  </section>
+
+  <Seam />
+
+  {/* Design ∞ Code: her skills on an infinity loop (or as a list) */}
+  <section>
+    <SkillsLoop />
   </section>
 
   <Seam />

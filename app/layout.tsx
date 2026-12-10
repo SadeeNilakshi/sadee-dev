@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Inter, Lato } from "next/font/google";
 import "./globals.css";
 import "./motion.css";
+import "./skills.css";
 import Navbar from "./components/Navbar";
 
 
