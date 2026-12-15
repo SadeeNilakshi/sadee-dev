@@ -112,14 +112,39 @@ export default function Navbar() {
       release();
       return;
     }
+    // Only the visitor can stop the glide (wheel, touch, keys). GSAP's autoKill also
+    // fired when the page itself shifted mid-glide (images, a tab's new height, scroll
+    // anchoring) and left the scroll short of the section.
+    let tween: gsap.core.Tween | null = null;
+    const stopOn = ["wheel", "touchstart", "keydown", "mousedown"] as const;
+    const done = () => {
+      stopOn.forEach((t) => window.removeEventListener(t, cancel));
+      release();
+    };
+    const cancel = () => {
+      tween?.kill();
+      done();
+    };
+    stopOn.forEach((t) => window.addEventListener(t, cancel, { passive: true }));
+
+    const glide = (to: number, duration: number, left: number) => {
+      tween = gsap.to(window, {
+        duration,
+        ease: left === 2 ? "power3.inOut" : "power2.out",
+        scrollTo: { y: to, autoKill: false },
+        onComplete: () => {
+          // the layout may have moved while gliding: finish the trip to where it is now
+          const now = targetY(id);
+          if (now !== null && Math.abs(window.scrollY - now) > 2) {
+            if (left > 0) return glide(now, 0.4, left - 1);
+            window.scrollTo(0, now); // still settling (a reveal, late images): land exactly
+          }
+          done();
+        },
+      });
+    };
     const distance = Math.abs(window.scrollY - y);
-    gsap.to(window, {
-      duration: Math.min(1.4, Math.max(0.6, distance / 2600)),
-      ease: "power3.inOut",
-      scrollTo: { y, autoKill: true },
-      onComplete: release,
-      onInterrupt: release, // the visitor scrolled during the glide
-    });
+    glide(y, Math.min(1.4, Math.max(0.6, distance / 2600)), 2);
   }, []);
 
   // Other sections can ask for the same glide (e.g. Services → "See related work").
