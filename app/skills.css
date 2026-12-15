@@ -1,0 +1,507 @@
+/* ======================================================================
+   Design ∞ Code — the skills loop (components/skills)
+   Her palette only: #00E586 · #00C976 · #569A7E · #00FFD1 on #0F0E16.
+   ====================================================================== */
+
+[data-cat="design"] { --cat: #00ffd1; }
+[data-cat="frontend"] { --cat: #00e586; }
+[data-cat="backend"] { --cat: #569a7e; }
+[data-cat="tools"] { --cat: #00c976; }
+[data-cat="all"] { --cat: #00e586; }
+
+/* ---------- toolbar ---------- */
+
+.sx-skl-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.sx-skl-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sx-skl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.82rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+.sx-skl-pill:hover {
+  border-color: rgba(var(--sx-emerald), 0.35);
+  color: #fff;
+}
+
+.sx-skl-pill.is-on {
+  border-color: rgba(var(--sx-emerald), 0.55);
+  background: rgba(var(--sx-emerald), 0.08);
+  color: #fff;
+  box-shadow: 0 0 18px -4px rgba(var(--sx-emerald), 0.45);
+}
+
+.sx-skl-dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--cat, #00e586);
+  box-shadow: 0 0 6px var(--cat, #00e586);
+}
+
+.sx-skl-count {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sx-skl-pill.is-on .sx-skl-count {
+  color: #00e586;
+}
+
+.sx-skl-switch {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.sx-skl-switch-btn {
+  position: relative;
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.65rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.sx-skl-switch-btn:hover,
+.sx-skl-switch-btn.is-on {
+  color: #fff;
+}
+
+.sx-skl-switch-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.65rem;
+  background: linear-gradient(135deg, rgba(var(--sx-emerald), 0.22), rgba(86, 154, 126, 0.16));
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--sx-emerald), 0.45),
+    0 0 16px -4px rgba(var(--sx-emerald), 0.5);
+}
+
+.sx-skl-iconbtn {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.sx-skl-iconbtn:hover {
+  border-color: rgba(var(--sx-emerald), 0.45);
+  color: #00e586;
+}
+
+.sx-skl-pill:focus-visible,
+.sx-skl-switch-btn:focus-visible,
+.sx-skl-iconbtn:focus-visible {
+  outline: 2px solid rgba(var(--sx-emerald), 0.8);
+  outline-offset: 2px;
+}
+
+/* ---------- the loop ---------- */
+
+.sx-skl-body {
+  position: relative;
+}
+
+.sx-inf-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 2.15 / 1;
+  border-radius: 2rem;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  background:
+    radial-gradient(28% 42% at 30% 50%, rgba(var(--sx-emerald), 0.07), rgba(var(--sx-emerald), 0) 70%),
+    radial-gradient(28% 42% at 70% 50%, rgba(var(--sx-emerald), 0.07), rgba(var(--sx-emerald), 0) 70%);
+}
+
+.sx-inf-stage[data-dragging] {
+  cursor: grabbing;
+}
+
+.sx-inf-stage:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--sx-emerald), 0.45),
+    0 0 0 3px rgba(var(--sx-emerald), 0.25);
+}
+
+.sx-inf-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sx-inf-svg-back {
+  z-index: 0;
+}
+
+.sx-inf-svg-front {
+  z-index: 100;
+}
+
+.sx-inf-svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.sx-inf-track {
+  stroke: rgba(var(--sx-emerald), 0.07);
+  stroke-width: 16;
+}
+
+.sx-inf-back {
+  stroke: url(#sx-inf-grad);
+  stroke-width: 2;
+  opacity: 0.38;
+}
+
+.sx-inf-front {
+  stroke: url(#sx-inf-grad);
+  stroke-width: 2.4;
+}
+
+.sx-inf-front-glow {
+  stroke: #00e586;
+  stroke-width: 8;
+  opacity: 0.16;
+  filter: blur(4px);
+}
+
+.sx-inf-tags {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sx-inf-tag {
+  position: absolute;
+  cursor: pointer;
+  will-change: transform, opacity;
+}
+
+.sx-inf-chip,
+.sx-skl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.3s ease,
+    color 0.25s ease;
+}
+
+.sx-inf-chip {
+  padding: 0.5rem 0.95rem 0.5rem 0.65rem;
+  background: rgba(17, 16, 26, 0.88);
+  font-size: 0.875rem;
+  box-shadow:
+    0 10px 24px -14px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.sx-inf-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+  color: var(--cat, #00e586);
+}
+
+.sx-inf-tag[data-hot="true"] .sx-inf-chip {
+  border-color: rgba(var(--sx-emerald), 0.65);
+  background: rgba(16, 36, 28, 0.95);
+  color: #fff;
+  box-shadow:
+    0 0 0 1px rgba(var(--sx-emerald), 0.2),
+    0 0 28px rgba(var(--sx-emerald), 0.38);
+}
+
+/* pen-tool anchors: the crossing and the tips, with tangent handles at the tips */
+.sx-inf-anchors {
+  --cx: 50%;
+  --cy: 50%;
+  --lx: 9%;
+  --rx: 91%;
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.sx-inf-anchor {
+  position: absolute;
+  top: var(--cy);
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #00e586;
+  background: #0f0e16;
+  box-shadow: 0 0 10px rgba(var(--sx-emerald), 0.5);
+  transform: translate(-50%, -50%);
+}
+
+.sx-inf-anchor-l {
+  left: var(--lx);
+}
+
+.sx-inf-anchor-c {
+  left: var(--cx);
+  border-radius: 9999px;
+}
+
+.sx-inf-anchor-r {
+  left: var(--rx);
+}
+
+.sx-inf-anchor-l::before,
+.sx-inf-anchor-r::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 64px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(rgba(var(--sx-emerald), 0.65) 0 3px, rgba(var(--sx-emerald), 0.35) 3px calc(100% - 3px), rgba(var(--sx-emerald), 0.65) calc(100% - 3px));
+  z-index: -1;
+}
+
+.sx-inf-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff 0 22%, #00ffd1 46%, rgba(var(--sx-emerald), 0) 72%);
+  box-shadow: 0 0 14px 4px rgba(var(--sx-emerald), 0.4);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* caption under the loop */
+.sx-skl-caption {
+  display: flex;
+  min-height: 3.4rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  text-align: center;
+}
+
+.sx-skl-caption-name {
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.sx-skl-caption-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.8rem;
+}
+
+.sx-skl-caption-help {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.8rem;
+}
+
+.sx-skl-help-mouse,
+.sx-skl-help-keys {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sx-skl-help-touch {
+    display: none;
+  }
+
+  .sx-skl-help-mouse,
+  .sx-skl-help-keys {
+    display: inline;
+  }
+}
+
+/* ---------- the list ---------- */
+
+.sx-skl-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  padding-top: 0.5rem;
+}
+
+.sx-skl-group {
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+}
+
+.sx-skl-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sx-skl-group-head .sx-skl-count {
+  margin-left: auto;
+  letter-spacing: 0;
+}
+
+.sx-skl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sx-skl-chip {
+  padding: 0.45rem 0.85rem 0.45rem 0.6rem;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.85rem;
+}
+
+.sx-skl-chip:hover {
+  border-color: rgba(var(--sx-emerald), 0.45);
+  color: #fff;
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 1023px) {
+  .sx-inf-stage {
+    aspect-ratio: 1.75 / 1;
+  }
+}
+
+@media (max-width: 639px) {
+  .sx-skl-bar {
+    justify-content: center;
+  }
+
+  .sx-skl-pills {
+    justify-content: center;
+  }
+
+  .sx-inf-stage {
+    aspect-ratio: 1.55 / 1;
+    border-radius: 1.4rem;
+  }
+
+  /* one category at a time on phones */
+  .sx-skl-pill-all {
+    display: none;
+  }
+
+  .sx-inf-chip {
+    gap: 0.35rem;
+    padding: 0.36rem 0.65rem 0.36rem 0.45rem;
+    font-size: 0.74rem;
+  }
+
+  .sx-inf-icon {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .sx-inf-anchor-l::before,
+  .sx-inf-anchor-r::before {
+    height: 40px;
+  }
+}
+
+/* small phones: smaller tags, so the loop isn't crowded */
+@media (max-width: 420px) {
+  .sx-inf-chip {
+    gap: 0.28rem;
+    padding: 0.3rem 0.55rem 0.3rem 0.38rem;
+    font-size: 0.68rem;
+  }
+
+  .sx-inf-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-skl-pill,
+  .sx-skl-switch-btn,
+  .sx-skl-iconbtn,
+  .sx-inf-chip,
+  .sx-skl-chip {
+    transition: none;
+  }
+}

@@ -1,15 +1,26 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import Image from "next/image";
 import { Project } from "@/lib/getProjects";
-import { Maximize2, X } from "lucide-react";
+import { Maximize2 } from "lucide-react";
 import { FaGithub, FaFigma } from "react-icons/fa";
 
-export default function ProjectCard({ project }: { project: Project }) {
+type Props = {
+  project: Project;
+  /** Opens the details view; `origin` is the card's centre on screen (CSS transform-origin). */
+  onOpen: (origin: string) => void;
+  /** Wide layout for the newest project of the selected category (tablet and up). */
+  featured?: boolean;
+  /** Category name shown above the title. */
+  label?: string;
+  /** Position in the category (staggers the entrance after a category switch). */
+  index?: number;
+};
+
+export default function ProjectCard({ project, onOpen, featured = false, label, index = 0 }: Props) {
+  const cardRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const modalVideoRef = useRef<HTMLVideoElement | null>(null);
-  const [showModal, setShowModal] = useState(false);
 
   const handleMouseEnter = () => {
     if (videoRef.current) {
@@ -25,174 +36,149 @@ export default function ProjectCard({ project }: { project: Project }) {
     }
   };
 
-  const openModal = () => {
-    setShowModal(true);
-    setTimeout(() => {
-      modalVideoRef.current?.play().catch(() => {});
-    }, 100);
+  // Touch screens have no hover: the preview plays (muted) while the card is
+  // mostly on screen, and pauses when it scrolls (or swipes) away.
+  useEffect(() => {
+    const video = videoRef.current;
+    const card = cardRef.current;
+    if (!video || !card || window.matchMedia("(hover: hover)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(card);
+    return () => io.disconnect();
+  }, []);
+
+  /* Mouse over the media: the picture pans gently toward the pointer and the
+     "View details" chip follows it. Batched to one write per frame. */
+  const pan = useRef({ raf: 0, x: 0, y: 0, w: 0, h: 0 });
+  const onMediaMove = (e: PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    Object.assign(pan.current, { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height });
+    if (pan.current.raf) return;
+    pan.current.raf = requestAnimationFrame(() => {
+      const { x, y, w, h } = pan.current;
+      pan.current.raf = 0;
+      el.style.setProperty("--px", ((x / w) * 2 - 1).toFixed(3));
+      el.style.setProperty("--py", ((y / h) * 2 - 1).toFixed(3));
+      el.style.setProperty("--vx", `${x.toFixed(0)}px`);
+      el.style.setProperty("--vy", `${y.toFixed(0)}px`);
+      el.dataset.panning = "true";
+    });
+  };
+  const onMediaLeave = (e: PointerEvent<HTMLButtonElement>) => {
+    const el = e.currentTarget;
+    cancelAnimationFrame(pan.current.raf);
+    pan.current.raf = 0;
+    for (const v of ["--px", "--py", "--vx", "--vy"]) el.style.removeProperty(v);
+    delete el.dataset.panning;
   };
 
-  const closeModal = () => {
-    modalVideoRef.current?.pause();
-    setShowModal(false);
+  const open = () => {
+    videoRef.current?.pause();
+    const r = cardRef.current?.getBoundingClientRect();
+    onOpen(r ? `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px` : "50% 50%");
   };
 
   const isUIUX = !!project.video;
 
   return (
-    <>
-      {/* ================= CARD ================= */}
- <div
-  className="
-   max-w-[330px] md:max-w-[360px]
-    px-0
-    mx-auto
-    h-[475px]
-    bg-white/5 border border-white/10
-    rounded-2xl overflow-hidden
-    transition-all duration-300
-    hover:scale-[1.03]
-    hover:shadow-[0_0_35px_rgba(0,229,134,0.35)]
-    shadow-[0_0_20px_rgba(0,229,134,0.15)]
-    flex flex-col
-  "
-  onMouseEnter={handleMouseEnter}
-  onMouseLeave={handleMouseLeave}
->
+    <article
+      ref={cardRef}
+      className={`sx-pcard group${featured ? " sx-pcard-featured" : ""}`}
+      style={{ "--ci": index } as CSSProperties}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      {/* MEDIA — opens the details view */}
+      <button
+        type="button"
+        onClick={open}
+        onPointerMove={onMediaMove}
+        onPointerLeave={onMediaLeave}
+        aria-label={`Open details: ${project.name}`}
+        className="sx-pcard-media"
+      >
+        {project.video ? (
+          <video ref={videoRef} muted loop playsInline preload="metadata" className="h-full w-full object-cover">
+            <source src={project.video} type="video/mp4" />
+          </video>
+        ) : project.img ? (
+          <Image
+            src={project.img}
+            alt={project.name}
+            fill
+            sizes={
+              featured
+                ? "(min-width: 1024px) 680px, (min-width: 768px) 420px, 84vw"
+                : "(min-width: 1024px) 400px, (min-width: 768px) 360px, 84vw"
+            }
+            className="sx-pcard-img object-cover"
+          />
+        ) : (
+          <span className="flex h-full w-full items-center justify-center text-sm text-white/40">No Preview</span>
+        )}
 
+        <span aria-hidden className="sx-pcard-shade" />
+        <span aria-hidden className="sx-pcard-view">
+          <Maximize2 size={14} strokeWidth={2.2} />
+          View details
+        </span>
+      </button>
 
-        {/* MEDIA */}
-        <div className="relative w-full h-[225px] bg-black overflow-hidden">
-          {project.video ? (
-            <>
-              <video
-                ref={videoRef}
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                className="w-full h-full object-cover"
-              >
-                <source src={project.video} type="video/mp4" />
-              </video>
+      {/* CONTENT */}
+      <div className="sx-pcard-body">
+        <p className="sx-pcard-meta">
+          {featured && <span className="sx-pcard-latest">Latest</span>}
+          {label}
+        </p>
 
-              {/* Expand */}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openModal();
-                }}
-                className="absolute top-2 right-2 z-10 bg-black/60 p-2 rounded-full
-                text-white hover:bg-black transition"
-              >
-                <Maximize2 size={16} />
-              </button>
-            </>
-          ) : project.img ? (
-            <Image
-              src={project.img}
-              alt={project.name}
-              fill
-              className="object-cover"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-white/40 text-sm">
-              No Preview
-            </div>
+        <h3 className="sx-pcard-title">{project.name}</h3>
+
+        {/* clamped here; the full text is in the details view */}
+        <p className="sx-pcard-desc">{project.description}</p>
+
+        {/* ACTION BUTTONS — same links and rules as before */}
+        <div className="sx-pcard-actions">
+          {/* PRIMARY BUTTON */}
+          {(project.git_link || project.video) && (
+            <a
+              href={project.git_link || project.live_link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sx-pbtn group/btn font-lato"
+            >
+              {isUIUX ? (
+                <FaFigma className="transition-transform group-hover/btn:scale-110" />
+              ) : (
+                <FaGithub className="transition-transform group-hover/btn:scale-110" />
+              )}
+              {isUIUX ? "View in Figma" : "View in GitHub"}
+            </a>
+          )}
+
+          {/* OUTLINE: LIVE */}
+          {project.live_link && (
+            <a href={project.live_link} target="_blank" rel="noopener noreferrer" className="sx-plink font-lato">
+              View Live
+            </a>
+          )}
+
+          {/* OUTLINE: USE CASE */}
+          {project.usecase_pdf && (
+            <a href={project.usecase_pdf} target="_blank" rel="noopener noreferrer" className="sx-plink font-lato">
+              Case Study
+            </a>
           )}
         </div>
-
-        {/* CONTENT */}
-        <div className="p-4">
-          <h3 className="text-lg font-semibold text-white">
-            {project.name}
-          </h3>
-
-          <p className="text-white/70 text-sm mt-2 ">
-            {project.description}
-          </p>
-
-          {/* ACTION BUTTONS */}
-          <div className="mt-auto flex justify-center gap-4 pt-6">
-            {/* PRIMARY BUTTON */}
-            {(project.git_link || project.video) && (
-              <a
-  href={project.git_link || project.live_link}
-  target="_blank"
-  className="
-    group flex items-center gap-2 px-5 py-2.5 text-sm
-    font-lato rounded-full
-    bg-[#0F0E16]/60 backdrop-blur-md
-    border border-[#00E586]/40
-    text-[#00E586]
-    transition-all duration-300
-    hover:border-[#00E586]
-    hover:text-black
-    hover:bg-[#00E586]
-  "
->
-  {isUIUX ? <FaFigma className="transition-transform group-hover:scale-110" /> : <FaGithub className="transition-transform group-hover:scale-110" />}
-  {isUIUX ? "View in Figma" : "View in GitHub"}
-</a>
-
-            )}
-
-            {/* OUTLINE: LIVE */}
-            {project.live_link && (
-              <a
-                href={project.live_link}
-                target="_blank"
-                className="px-4 py-2 text-sm rounded-full font-lato
-                border border-white/40 text-white/80
-                hover:bg-white hover:text-black transition"
-              >
-                View Live
-              </a>
-            )}
-
-            {/* OUTLINE: USE CASE */}
-            {project.usecase_pdf && (
-              <a
-                href={project.usecase_pdf}
-                target="_blank"
-                className="px-4 py-2 text-sm rounded-full font-lato
-                border border-white/40 text-white/80
-                hover:bg-white hover:text-black transition"
-              >
-                Case Study
-              </a>
-            )}
-          </div>
-        </div>
       </div>
-
-      {/* ================= MODAL ================= */}
-      {showModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center"
-          onClick={closeModal}
-        >
-          <div
-            className="relative w-[90%] max-w-4xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={closeModal}
-              className="absolute -top-10 right-0 text-white hover:text-red-400"
-            >
-              <X size={28} />
-            </button>
-
-            <video
-              ref={modalVideoRef}
-              controls
-              className="w-full rounded-xl"
-            >
-              <source src={project.video!} type="video/mp4" />
-            </video>
-          </div>
-        </div>
-      )}
-    </>
+    </article>
   );
 }

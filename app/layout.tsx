@@ -3,6 +3,10 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 import type { Metadata } from "next";
 import { Inter, Lato } from "next/font/google";
 import "./globals.css";
+import "./motion.css";
+import "./skills.css";
+import "./flow.css";
+import "./minime.css";
 import Navbar from "./components/Navbar";
 
 
@@ -36,6 +40,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="bg-[#0F0E16] text-white">
+        <a href="#services" className="sx-skip">Skip to content</a>
          <Navbar />
         {children}
         <Analytics />

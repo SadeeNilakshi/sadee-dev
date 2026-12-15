@@ -1,0 +1,124 @@
+/* ======================================================================
+   Mini-Me (components/minime/MiniMe.tsx) — stands on the About facts panel
+   ====================================================================== */
+
+.sx-about-side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+  .sx-about-side {
+    order: -1;
+    align-self: stretch; /* lets the facts panel stay sticky inside it */
+  }
+
+  /* The panel's old sticky rule never took effect (a later rule sets position:
+     relative), so its "top: 7rem" only pushed the panel 112px down. Inside this
+     column that offset is cleared, so the Mini-Me stands on the panel. */
+  .sx-about-side .sx-about-panel {
+    order: 0;
+    top: auto;
+  }
+}
+
+.sx-minime {
+  position: relative;
+  z-index: 2;
+  width: 240px;
+  height: 330px;
+  margin: 0 auto 1rem; /* stands above the panel, never over it */
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sx-minime[data-ready] {
+    cursor: pointer;
+  }
+}
+
+/* tablet and phone: smaller, at the panel's top-right corner */
+@media (max-width: 1023px) {
+  .sx-minime {
+    width: 160px;
+    height: 220px;
+    margin: 0 auto 0.75rem;
+  }
+}
+
+/* still of the same 3D view (figure + pedestal), same framing: the swap is seamless */
+.sx-minime-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.sx-minime-canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.sx-minime-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sx-minime[data-ready] .sx-minime-canvas {
+  opacity: 1;
+}
+
+.sx-minime[data-ready] .sx-minime-poster {
+  opacity: 0;
+}
+
+/* her "Hi!" / "Bye!" */
+.sx-minime-say {
+  position: absolute;
+  top: 5%;
+  right: 2%;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px 999px 999px 4px;
+  border: 1px solid rgba(var(--sx-emerald), 0.55);
+  background: rgba(15, 14, 22, 0.92);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 0 16px -4px rgba(var(--sx-emerald), 0.6);
+  opacity: 0;
+  transform: translate3d(0, 6px, 0) scale(0.9);
+  transform-origin: left bottom;
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s var(--sx-ease-pop, ease);
+  pointer-events: none;
+}
+
+.sx-minime-say.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 1023px) {
+  .sx-minime-say {
+    top: 0;
+    right: -0.25rem;
+    font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-minime-poster,
+  .sx-minime-canvas,
+  .sx-minime-say {
+    transition: none;
+  }
+}
